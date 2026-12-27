@@ -1,0 +1,6 @@
+# Keeps the database in memory: for CI and short runs. Used by `stand.py ... --tmpfs`.
+services:
+  db:
+    volumes: !override []
+    tmpfs:
+      - /var/lib/mysql:size=512m

@@ -1,0 +1,34 @@
+# The osTicket versions of the test stands. Reasons: docs/osticket-research.md, section 1.
+# sha256: 1.18.5 and 1.17.9 equal the digest GitHub publishes; for 1.18.1 and 1.16.6 GitHub
+# publishes none, so the value was calculated from the download of 2026-12-23.
+# Images are pinned by digest. To update one: change tag and digest, then run the smoke test.
+
+mailpit_image = "axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721"
+
+[versions."1.18.5"]
+sha256 = "f4babd1a60e83710a3e5b78ac2c53ab48b5d84ff1a0b73722a20269ede89f27b"
+php_image = "php:8.4.29-apache-trixie@sha256:1811802e779f3f1926156ff8d1b299437cc161cd8272c2db0144bb79273fcff9"
+mariadb_image = "mariadb:11.8.10@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8"
+web_port = 18185
+mail_port = 19185
+
+[versions."1.17.9"]
+sha256 = "7eea084f07fdf6100944855f394290e9502a5d7e7713306b9aa63abe8676bc6a"
+php_image = "php:8.3.38-apache-trixie@sha256:358bdcd2649e07dd0a5f77e0e2790d55665685c313c138e9d3e9cd8183e3ebdc"
+mariadb_image = "mariadb:11.4.14@sha256:a106fece95d9c406df814614fb6c7922df0687a04b38810c794223e12758eca0"
+web_port = 18179
+mail_port = 19179
+
+[versions."1.18.1"] # known vulnerabilities; recommend an update to customers
+sha256 = "0802d63ed0705652d2c142b03a4bdb77a6ddec0832dfbf2748a2be38ded8ffeb"
+php_image = "php:8.2.37-apache-trixie@sha256:39b6852f8389719dabcfc4651ee09e952e8050ff219d7c4ee27b945235a98494"
+mariadb_image = "mariadb:10.11.20@sha256:c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71"
+web_port = 18181
+mail_port = 19181
+
+[versions."1.16.6"] # supported by owner decision; unmaintained by osTicket, known vulnerabilities
+sha256 = "d3919253070f71479b31b746a351891a6c17847e2b1c204a9db24511d8f8664a"
+php_image = "php:8.1-apache-bookworm@sha256:a935f4a5717427519337269d5d1c89968cc27ab84d1c8d5d7b5363672d800cd5"
+mariadb_image = "mariadb:10.11.20@sha256:c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71"
+web_port = 18166
+mail_port = 19166

@@ -1,0 +1,25 @@
+# Invented people. The run replaces the middle part of the address by its run id (docs/ticket-set.md).
+- {id: amara, name: Amara Lindqvane, email: amara.lindqvane@silverfen.example.test, organization: Silverfen University}
+- {id: bertram, name: Bertram Oxenshaw, email: bertram.oxenshaw@oxenshaw.example.test}
+- {id: casimir, name: Casimir Dunmallow, email: casimir.dunmallow@homemail.example.test}
+- {id: cedric, name: Cedric Applethorne, email: cedric.applethorne@homemail.example.test}
+- {id: henrike, name: Henrike Vosslander, email: henrike.vosslander@brackmoor.example.test, organization: Brackmoor Logistics}
+- {id: ingrid, name: Ingrid Fennimore, email: ingrid.fennimore@fennimore.example.test, organization: Fennimore Interiors}
+- {id: jannik, name: Jannik Osterfeld, email: jannik.osterfeld@silverfen.example.test, organization: Silverfen University}
+- {id: jolanda, name: Jolanda Pirkwood, email: jolanda.pirkwood@homemail.example.test}
+- {id: konstantin, name: Konstantin Abelsund, email: konstantin.abelsund@homemail.example.test}
+- {id: lena, name: Lena Quillfeather, email: lena.quillfeather@brackmoor.example.test, organization: Brackmoor Logistics}
+- {id: leopold, name: Leopold Farnhollow, email: leopold.farnhollow@brackmoor.example.test, organization: Brackmoor Logistics}
+- {id: maelle, name: Maëlle Corvandier, email: maelle.corvandier@corvandier.example.test, organization: Atelier Corvandier}
+- {id: marek, name: Marek Tannwick, email: marek.tannwick@brackmoor.example.test, organization: Brackmoor Logistics}
+- {id: noor, name: Noor Hazelbrook, email: noor.hazelbrook@kettleshop.example.test, organization: Kettle Shop Hazelbrook}
+- {id: odette, name: Odette Wrenfield, email: odette.wrenfield@brackmoor.example.test, organization: Brackmoor Logistics}
+- {id: pavel, name: Pavel Kitewright, email: pavel.kitewright@kiteandkettle.example.test, organization: Kite and Kettle}
+- {id: philippa, name: Philippa Stonebeck, email: philippa.stonebeck@brackmoor.example.test, organization: Brackmoor Logistics}
+- {id: promo, name: Website Offers, email: offers@websiteoffers.example.test, has_account: false}
+- {id: rosalind, name: Rosalind Tarnbury, email: rosalind.tarnbury@homemail.example.test, has_account: false}
+- {id: silvan, name: Silvan Moorcastle, email: silvan.moorcastle@moorcastle.example.test}
+- {id: theodora, name: Theodora Winslade, email: theodora.winslade@homemail.example.test, has_account: false}
+- {id: tobias, name: Tobias Hollerbeck, email: tobias.hollerbeck@brackmoor.example.test, organization: Brackmoor Logistics}
+- {id: valentina, name: Valentina Marlowski, email: valentina.marlowski@homemail.example.test}
+- {id: wilhelmina, name: Wilhelmina Ashgrove, email: wilhelmina.ashgrove@silverfen.example.test, organization: Silverfen University}

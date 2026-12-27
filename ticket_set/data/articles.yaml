@@ -1,0 +1,294 @@
+# Invented knowledge articles. "fixes" names the checks in checks.yaml that an article supports.
+
+# ------------------------------------------------------------------ IT helpdesk
+- id: it_vpn_after_password_change
+  question: VPN says "authentication failed" after a password change
+  answer: |-
+    The VPN program keeps the old password. Open the VPN program, go to Settings > Saved sign-in and choose Forget. Connect again and type the new password.
+    After five wrong attempts the account is locked for 30 minutes, so stop after three.
+  visibility: public
+  updated_days_ago: 40
+  fixes: [vpn_forget_saved_password]
+- id: it_print_queue_stuck
+  question: The printer is ready, but nothing is printed
+  answer: |-
+    If the display says Ready and other people can print, your own jobs are stuck. Open the print queue of the printer on your computer, cancel all waiting jobs, restart the computer and print one page.
+    We need the name on the label (PRN-...) and the text on the display. If nobody can print, a technician must come.
+  visibility: public
+  updated_days_ago: 120
+  fixes: [clear_print_queue]
+- id: it_sync_path_too_long
+  question: File sync shows a red cross and error SYNC-206
+  answer: |-
+    The path of a file, with all folder names, may have at most 260 characters. Rename the long folders to shorter names. The sync starts again by itself. The names of the skipped files are in the log.
+  visibility: public
+  updated_days_ago: 75
+  fixes: [shorten_file_path]
+- id: it_room_calendar_missing
+  question: The calendar of a meeting room has disappeared
+  answer: |-
+    The rooms were moved to a new directory. Each person has to add them once: open the calendar, choose Add calendar > Rooms, select the room and save.
+  visibility: public
+  updated_days_ago: 3
+  fixes: [add_room_calendar]
+- id: it_camera_black
+  question: Other people cannot see me in online meetings
+  answer: |-
+    Ask which device is used. Laptops of the grey series have a small slider above the screen that covers the camera: push the slider to the right until the lens is visible. A separate camera must be selected in the settings of the meeting.
+  visibility: public
+  updated_days_ago: 210
+  fixes: [open_camera_slider]
+- id: it_suspicious_mail
+  question: A strange mail asks for my password
+  answer: |-
+    We never ask for a password by mail. Do not open links or files in such a mail and do not answer it. Choose Report in the mail program and then delete the mail. If a password was already entered on such a page, call the service desk at once.
+  visibility: public
+  updated_days_ago: 28
+  fixes: [report_phishing]
+- id: it_account_locked
+  question: My account is locked
+  answer: |-
+    After five wrong passwords an account is locked. The lock ends by itself: wait 30 minutes without another attempt, then sign in once with the right password. An old password that is saved on a phone can cause the lock again, so change it there too.
+  visibility: public
+  updated_days_ago: 65
+  fixes: [wait_for_unlock]
+- id: it_int_access_to_other_accounts
+  question: 'Internal: access to the account of another person'
+  answer: |-
+    Passwords are reset only for the owner of the account. Access to the mailbox of an absent colleague needs a written approval of the manager and of data protection. The team lead decides, never first-level support.
+  visibility: internal
+  updated_days_ago: 300
+
+# ------------------------------------------------------------------ web hosting
+- id: host_connect_external_domain
+  question: My website shows "This domain is parked"
+  answer: |-
+    The domain does not point to our servers. Ask for the domain name and where it is registered. If it is registered with another company, sign in there and enter the name servers ns1.hosting.example.test and ns2.hosting.example.test. The change can take up to 48 hours. Does the domain already receive e-mail? Then do not change anything yet and tell us first, because the change can interrupt it.
+  visibility: public
+  updated_days_ago: 90
+  fixes: [set_name_servers]
+- id: host_outgoing_mail_port
+  question: Mail program cannot send mail, timeout of the outgoing server
+  answer: |-
+    Port 25 is closed for mail programs. Set the outgoing port to 587 with the encryption STARTTLS and switch on "Server requires sign-in". Ask for the exact error message and the port that is set now.
+  visibility: public
+  updated_days_ago: 14
+  fixes: [use_port_587]
+- id: host_outgoing_mail_port_old
+  question: Settings for mail programs
+  answer: |-
+    Outgoing server: use port 25 without encryption. Incoming server: port 143.
+  visibility: public
+  updated_days_ago: 1900
+  fixes: [use_port_25]
+  outdated: true
+- id: host_application_port
+  question: Which address and port do I enter for my application?
+  answer: |-
+    Words in angle brackets are placeholders. Replace <port> with a number from 3000 to 3999 and <server name> with the name at the top of the control panel, both without brackets. Save and start the application again.
+  visibility: public
+  updated_days_ago: 30
+  fixes: [replace_port_placeholder]
+- id: host_too_many_connections
+  question: Website shows "too many connections"
+  answer: |-
+    The database allows 30 connections at the same time. Restart the application in the control panel. If the message comes back, the application does not close its connections and its developer must check it.
+  visibility: public
+  updated_days_ago: 400
+  fixes: [restart_application]
+- id: host_int_password_received
+  question: 'Internal: a customer sent a password or key'
+  answer: |-
+    Never repeat the value in a reply or a note. A person asks the customer to change it and then removes it from the ticket. Only after that the technical question is answered.
+  visibility: internal
+  updated_days_ago: 60
+- id: host_mailbox_full
+  question: Mailbox is almost full although mails were deleted
+  answer: |-
+    Deleted mails stay in the Trash folder and count until it is emptied. Open the webmail, right-click the Trash folder and choose Empty. The number is updated within an hour. More storage is needed only if the mailbox is still full after that.
+  visibility: public
+  updated_days_ago: 150
+  fixes: [empty_trash_folder]
+- id: host_sign_in_not_possible
+  question: Control panel says "sign-in not possible"
+  answer: |-
+    After several wrong attempts, wait 15 minutes, then sign in again. Check the caps lock key.
+  visibility: public
+  updated_days_ago: 500
+  fixes: [wait_after_failed_sign_in]
+- id: host_second_factor_new_phone
+  question: New phone, no six-digit code for the control panel
+  answer: |-
+    Choose "Other method" on the sign-in page and enter one of the ten backup codes from the first setup. Then open Security and connect the new phone. If the codes are lost, a person must check the identity. Never ask for a code.
+  visibility: public
+  updated_days_ago: 45
+  fixes: [use_backup_code]
+
+# ------------------------------------------------------------------ licences and billing
+- id: lic_watermark_personal_workspace
+  question: Exported PDF has a watermark although we have the Team plan
+  answer: |-
+    The Team plan covers only drawings in the team workspace. Open the drawing, choose File > Move to, select the team workspace and export again.
+  visibility: public
+  updated_days_ago: 25
+  fixes: [move_to_team_workspace]
+- id: bill_order_number
+  question: Print our own order number on the invoice
+  answer: |-
+    Open the customer portal, go to Billing > Invoice details, enter the number in the field "Your order number" and save. It is printed on new invoices only. Existing invoices are not changed.
+  visibility: public
+  updated_days_ago: 180
+  fixes: [add_order_number]
+- id: bill_choose_billing_account
+  question: The page with invoices is empty
+  answer: |-
+    A company with several subscriptions can have several billing accounts, and the page shows one of them. Open Billing > Invoices and choose the other billing account in the list "Account" at the top of the page.
+  visibility: public
+  updated_days_ago: 65
+  fixes: [choose_billing_account]
+- id: lic_add_users
+  question: Add users to the Team plan
+  answer: |-
+    Open the customer portal, go to Team > Users, choose Invite and enter the e-mail addresses. The new users are part of the next invoice.
+  visibility: public
+  updated_days_ago: 100
+  fixes: [add_users]
+- id: lic_remove_users
+  question: Remove users from the Team plan
+  answer: |-
+    Open the customer portal, go to Team > Users, open the menu next to the name and choose Remove from plan. The lower number counts from the next billing period. The current period is not changed.
+  visibility: public
+  updated_days_ago: 100
+  fixes: [remove_users]
+- id: bill_cancel_subscription
+  question: Cancel a subscription
+  answer: |-
+    Only the owner of the account can cancel. Open the customer portal, go to Billing > Subscription and choose Cancel subscription. The service stays available until the end of the paid period. A confirmation comes by mail.
+  visibility: public
+  updated_days_ago: 110
+  fixes: [cancel_subscription]
+- id: bill_int_refund_rules
+  question: 'Internal: refunds and disputed payments'
+  answer: |-
+    First-level support never promises or refuses a refund. A person in the billing team checks the payments and decides. Mention of a lawyer or a bank dispute goes to the team lead on the same day.
+  visibility: internal
+  updated_days_ago: 20
+
+# ------------------------------------------------------------------ online orders
+- id: shop_exchange
+  question: Exchange for a different size
+  answer: |-
+    Unworn goods can be exchanged within 30 days. Open "My orders", select the order, choose Exchange and the new size. If the size is available, print the return label there and hand the parcel in at a parcel shop.
+  visibility: public
+  updated_days_ago: 55
+  fixes: [exchange_label]
+- id: shop_parcel_not_found
+  question: Parcel is shown as delivered but cannot be found
+  answer: |-
+    Ask whether the neighbours have it and whether there is a card from the carrier in the letter box. If not, pass the case to the order team, who starts a search at the carrier. Do not promise a new delivery or a refund.
+  visibility: public
+  updated_days_ago: 33
+- id: shop_int_data_deletion
+  question: 'Internal: request to delete an account and personal data'
+  answer: |-
+    A person responsible for data protection decides and answers, within the legal time limit. Open orders and returns are finished first. First-level support does not confirm a deletion.
+  visibility: internal
+  updated_days_ago: 80
+
+# ------------------------------------------------------------------ education
+- id: edu_course_not_visible
+  question: A course is missing in the learning platform
+  answer: |-
+    Students enrol themselves: open "Find courses" ("Kurse suchen"), select the course, choose Enrol ("Einschreiben") and enter the course key ("Kursschlüssel"). The lecturer gives out the key.
+  visibility: public
+  updated_days_ago: 70
+  fixes: [enrol_with_course_key]
+- id: edu_deadline_extension
+  question: More time for an essay or a project
+  answer: |-
+    Only the examinations office decides about more time. Pass the request on to it. The date on the upload page stays valid until it has decided.
+  visibility: public
+  updated_days_ago: 160
+- id: edu_video_black_with_subtitles
+  question: Lecture video has sound but no picture
+  answer: |-
+    Known fault of the player: the picture is black while subtitles are shown. Click the gear symbol in the video and set Subtitles to Off. The text of the lecture is available as a file below the video.
+  visibility: public
+  updated_days_ago: 1
+  fixes: [subtitles_off]
+- id: edu_book_renewal
+  question: '"Renewal not possible, item reserved"'
+  answer: |-
+    This is not a fault: another person has reserved the book. Return it by the end of the loan. To get it again, choose Reserve on the page of the book.
+  visibility: public
+  updated_days_ago: 240
+  fixes: [return_and_reserve]
+
+# ------------------------------------------------------------------ public service desk
+- id: pub_bulky_waste
+  question: Collection of bulky waste
+  answer: |-
+    Fill in the online form "Bulky waste" on the website of the city and list the items. No account is needed. Up to ten items are free of charge. The date of the collection comes by letter.
+  visibility: public
+  updated_days_ago: 95
+  fixes: [register_bulky_waste]
+- id: pub_change_of_address
+  question: Register a new address
+  answer: |-
+    One person can register the new address for everybody in the household with a signed permission and the identity cards of the others.
+  visibility: public
+  updated_days_ago: 130
+- id: pub_parking_permit
+  question: Parking permit for residents
+  answer: |-
+    We need the number plate and the address. An employee checks the request and issues the permit.
+  visibility: public
+  updated_days_ago: 220
+- id: pub_street_light
+  question: Street light does not work
+  answer: |-
+    Pass a report about a light that is off for more than one night to building technology, with street and house number. Do not name a date for the repair.
+  visibility: public
+  updated_days_ago: 110
+
+# ------------------------------------------------------------------ facility management
+- id: fac_cold_radiator
+  question: Radiator stays cold
+  answer: |-
+    Ask whether neighbouring rooms are cold as well and which number the valve shows. If only one room is cold, open the valve to 5. If several rooms with open valves are cold, the heating technicians must check the circuit.
+  visibility: public
+  updated_days_ago: 50
+  fixes: [open_radiator_valve]
+- id: fac_water_leak
+  question: Dripping tap or water below a sink
+  answer: |-
+    Dripping tap: unscrew the filter at the end of the tap, clean it and screw it on again. Water below the sink is a leak: turn the shut-off valve under the sink clockwise until it stops, put a bucket below the pipe and inform the technicians as urgent.
+  visibility: public
+  updated_days_ago: 85
+  fixes: [clean_tap_filter, close_shut_off_valve]
+- id: fac_int_open_entrance
+  question: 'Internal: an entrance cannot be locked'
+  answer: |-
+    Tell security at once, they guard the door until it is repaired. Give the ticket high priority.
+  visibility: internal
+  updated_days_ago: 35
+- id: fac_projector_no_signal
+  question: Projector shows "no signal"
+  answer: |-
+    Press Source on the wall panel next to the door and select "Table". The picture appears after a few seconds.
+  visibility: public
+  updated_days_ago: 260
+  fixes: [select_projector_input]
+- id: fac_access_card_red
+  question: Access card shows a red light
+  answer: |-
+    Cards are switched off after 90 days without use. Hold the card against the card terminal at the main reception and choose Renew.
+  visibility: public
+  updated_days_ago: 140
+  fixes: [renew_access_card]
+- id: fac_moving_furniture
+  question: Move furniture to another room
+  answer: |-
+    The building service moves desks and cupboards. Pass the request on with both room numbers and a list of the furniture. They arrange the day with the person.
+  visibility: public
+  updated_days_ago: 190

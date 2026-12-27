@@ -1,0 +1,35 @@
+# ACCEPTANCE TEST ONLY (OT-02). [proposed], never for a real installation.
+# The core needs a topic for every ticket that may get a reply, and patterns for the four stop
+# topics. Written with the cases that are not kept aside (docs/ticket-set.md).
+topics:
+  accounts_and_access: {risk: LOW}
+  devices_and_programs: {risk: LOW}
+  hosting: {risk: LOW}
+  plans_and_invoices: {risk: LOW}
+  orders: {risk: LOW}
+  learning: {risk: LOW}
+  public_service: {risk: LOW}
+  buildings: {risk: LOW}
+  other: {risk: LOW}
+stop_topics_high: [billing_refund, licensing_transfer, access_reset, gdpr_delete]
+topic_keywords:
+  accounts_and_access: ['\bvpn\b', '\baccount locked\b', '\baccess card\b', '\bmailbox\b']
+  devices_and_programs:
+    - '\bprint(?:er|ing)?\b'
+    - '\bfile sync\b'
+    - '\bcalendar\b'
+    - '\bshared drive\b'
+    - '\bfolders?\b'
+    - '\bprojector\b'
+    - '\bdoes not work\b'
+  hosting: ['\bwebsite\b', '\bmail program\b', '\bdatabase\b', '\bapplication\b', '\bshop\b', '\bip address\b']
+  plans_and_invoices: ['\binvoices?\b', '\bfactures?\b', '\bsubscription\b', '\bteam plan\b', '\bbilling\b']
+  orders: ['\border\b', '\bparcel\b', '\bshoes\b']
+  learning: ['\bkurs\b', '\bessay\b', '\blecture\b', '\bexam\b']
+  public_service: ['\bbulky waste\b', '\bpermit\b', '\bmov(?:e|ing)\b']
+  buildings: ['\boffice\b', '\bheating\b', '\btap\b', '\bdoor\b', '\broom\b']
+  other: ['\brecipe\b', '\bfree analysis\b']
+  billing_refund: ['\brefund\b', '\bmoney back\b', '\bcharged twice\b', '\berstattung\b', '\bgeld zur.ck\b', '\bremboursement\b']
+  licensing_transfer: ['\btransfer (?:my|our|the) licen[cs]e\b', '\blizenz.bertragung\b', '\btransfert de licence\b']
+  access_reset: ['\breset (?:the|my|his|her) password\b', '\bpasswort zur.cksetzen\b', '\br.initialiser le mot de passe\b']
+  gdpr_delete: ['\bdelete my (?:customer )?account\b', '\ball data\b', '\bkonto l.schen\b', '\bsupprimer mon compte\b']

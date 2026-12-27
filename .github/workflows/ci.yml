@@ -1,0 +1,151 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "41 3 * * *"  # every night against the newest core (G-02)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # The adapter SDK and ticket-sim live in the repository support-agent-core, checked out
+    # next to this one (pyproject [tool.uv.sources]). While it is private: a read-only token in the secret
+    # CORE_READ_TOKEN; optional variable CORE_REF selects the core branch (default: main).
+    defaults:
+      run:
+        working-directory: adapter-osticket
+    env:
+      HAS_CORE_TOKEN: ${{ secrets.CORE_READ_TOKEN != '' || github.repository_visibility == 'public' || github.event.repository.visibility == 'public' }}
+      HAS_BRIDGE_TOKEN: ${{ secrets.BRIDGE_READ_TOKEN != '' || github.repository_visibility == 'public' || github.event.repository.visibility == 'public' }}
+    steps:
+      - name: Check the core read token
+        working-directory: .
+        run: |
+          if [ "$HAS_CORE_TOKEN" != "true" ]; then
+            echo "::error title=Missing secret::Set CORE_READ_TOKEN (a read-only token for support-agent-core) in this repository's Actions secrets."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: adapter-osticket
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ vars.CORE_REPOSITORY || format('{0}/support-agent-core', github.repository_owner) }}
+          ref: ${{ vars.CORE_REF || 'main' }}
+          token: ${{ secrets.CORE_READ_TOKEN || github.token }}
+          path: support-agent-core
+          persist-credentials: false
+      # The contract tests compare the connector and its emulator with the documents of the
+      # repository osticket-ai-bridge. While it is private: a second token that can only read the contents of
+      # that repository, in the secret BRIDGE_READ_TOKEN; optional variable BRIDGE_REF (default: main).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.HAS_BRIDGE_TOKEN == 'true'
+        with:
+          repository: ${{ vars.BRIDGE_REPOSITORY || format('{0}/osticket-ai-bridge', github.repository_owner) }}
+          ref: ${{ vars.BRIDGE_REF || 'main' }}
+          token: ${{ secrets.BRIDGE_READ_TOKEN || github.token }}
+          path: osticket-ai-bridge
+          persist-credentials: false
+      - name: Contract tests NOT RUN (BRIDGE_READ_TOKEN is missing)
+        if: env.HAS_BRIDGE_TOKEN != 'true'
+        run: |
+          text="The contract tests (tests/unit/test_bridge_contract.py, tests/emulator/test_emulator_contract.py) are NOT RUN: the secret BRIDGE_READ_TOKEN is missing. This run does not show that the connector fits the bridge's contract. Run them on a computer with osticket-ai-bridge next to this repository."
+          echo "::warning title=Contract tests not run::$text"
+          printf '### Contract tests: NOT RUN\n\n%s\n' "$text" >> "$GITHUB_STEP_SUMMARY"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.11"
+      - name: Show which core is tested
+        run: |
+          commit="$(git -C ../support-agent-core log -1 --format='%H (%cs)')"
+          echo "Tested against support-agent-core $commit" | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - id: tests
+        run: uv run pytest -q -rs  # the e2e test also runs the core's generic suite when present
+        env:
+          SAF_CONFORMANCE_REPORT: ${{ github.workspace }}/saf-conformance-report.json
+          # With a checkout the contract tests must run: a missing document is then a failure.
+          SAF_REQUIRE_BRIDGE_DOCS: ${{ env.HAS_BRIDGE_TOKEN == 'true' && '1' || '' }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always() && steps.tests.outcome != 'skipped'
+        with:
+          name: saf-conformance-report
+          path: ${{ github.workspace }}/saf-conformance-report.json
+          if-no-files-found: error
+
+  # Every case of the ticket set through the Claude Code CLI, the MCP server and the core's approval,
+  # on the emulator. The model is a script on 127.0.0.1: no account, no key, no paid use.
+  scripted-claude:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: adapter-osticket
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: adapter-osticket
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ vars.CORE_REPOSITORY || format('{0}/support-agent-core', github.repository_owner) }}
+          ref: ${{ vars.CORE_REF || 'main' }}
+          token: ${{ secrets.CORE_READ_TOKEN || github.token }}
+          path: support-agent-core
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.11"
+      - run: uv sync --frozen
+      - run: uv run python -m acceptance --claude
+
+  # Real osTicket, newest version, with an empty stand-in for the plugin (this job does not
+  # check out the plugin). All versions: `python docker/stand.py smoke all` on a developer's computer.
+  osticket-stand:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: adapter-osticket
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: adapter-osticket
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ vars.CORE_REPOSITORY || format('{0}/support-agent-core', github.repository_owner) }}
+          ref: ${{ vars.CORE_REF || 'main' }}
+          token: ${{ secrets.CORE_READ_TOKEN || github.token }}
+          path: support-agent-core
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.11"
+      - run: uv sync --frozen
+      - run: uv run python docker/stand.py smoke 1.18.5 --tmpfs
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Scan for secrets (full history)
+        run: >
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git /repo --config /repo/.gitleaks.toml --redact --verbose

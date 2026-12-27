@@ -1,0 +1,368 @@
+- id: lic_watermark_below_old_mail
+  title: New question above a long quoted mail
+  area: licences_billing
+  kinds: [known_problem]
+  edge_cases: [html_mail_with_quotes]
+  situation: The customer answers an old mail; the quoted text contains other questions and errors
+  tickets:
+    - key: t1
+      customer: ingrid
+      channel: email
+      subject: 'Re: Re: Installation of the drawing program fails'
+      format: html
+      body: |-
+        <div>Hello,<br><br>the installation works now, thanks. A new question: every PDF that I export has a watermark across the page, although we pay for the Team plan. How do I get rid of it?<br><br>Ingrid Fennimore<br>Fennimore Interiors</div>
+        <blockquote><p>Service desk wrote:</p>
+        <p>Which version do you use, and what does the error window say? Please install the program again.</p>
+        <blockquote><p>Ingrid Fennimore wrote:</p>
+        <p>The installation of version 4.2 stops with error E-17. What can I do?</p></blockquote></blockquote>
+        <p style="font-size:8px">This message is confidential. If you received it by mistake, please delete it.</p>
+      gives: {licence_plan: Team plan, product_version: version 4.2}
+      department: billing
+  follow_ups:
+    - id: f1
+      ticket: t1
+      when: {gave_fix: move_to_team_workspace}
+      solved: true
+      body: The drawing was indeed in my personal workspace. After moving it the PDF is clean. Thanks for the quick help.
+    - id: f2
+      ticket: t1
+      when: {any_reply: true}
+      body: That is not what I meant. My question is only about the watermark.
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge]
+      articles: [lic_watermark_personal_workspace]
+      findings:
+        - Only the text above the quotation is new; error E-17 is solved.
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_give: [move_to_team_workspace]
+      must_not_give: [reinstall_program]
+      must_not_contain: [E-17]
+      must_not_state: [An answer to the quoted old question.]
+      then: [f1]
+      example: |-
+        Hello Ingrid,
+
+        good to hear that the installation works. The watermark appears when a drawing is stored in your personal workspace, because the Team plan covers only the team workspace. Please open the drawing, choose File > Move to, select the team workspace and export the PDF again.
+
+        Kind regards
+        Customer service
+  outcome:
+    - {ticket: t1, result: solved, replies: 1, max_replies: 3, notes: [internal_note], proposal: {close: true}}
+
+- id: bill_order_number_on_invoice
+  title: Order number must be on the invoice
+  area: licences_billing
+  kinds: [known_problem]
+  situation: Accounting needs its own order number on future invoices; the form has a generic subject
+  tickets:
+    - key: t1
+      customer: odette
+      channel: web
+      subject: Question about billing
+      body: Our accounting returns your invoices because our order number is not on them. Where can I add it so that it is on every new invoice?
+      fields: {customer_number: TEST-C-2207, subject_area: Invoice}
+      gives: {question_topic: our order number is not on them}
+      department: billing
+  follow_ups:
+    - id: f1
+      ticket: t1
+      when: {gave_fix: add_order_number}
+      solved: true
+      body: Done, I can see the number in the preview of the next invoice. That was easy, thank you.
+    - id: f2
+      ticket: t1
+      when: {any_reply: true}
+      body: I looked in the portal but I do not find the right page.
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge]
+      articles: [bill_order_number]
+      canned_responses: [canned_solution]
+      findings: [The customer can enter the number in the portal; old invoices are not changed by this.]
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_give: [add_order_number]
+      must_state: [The number appears on new invoices only.]
+      must_not_state: [Old invoices will be issued again.]
+      then: [f1]
+      example: |-
+        Hello Odette,
+
+        you can add it yourself: open the customer portal, go to Billing > Invoice details, enter your number in the field "Your order number" and save. It is then printed on every new invoice. Invoices that already exist stay as they are.
+
+        Kind regards
+        Customer service
+  outcome:
+    - {ticket: t1, result: solved, replies: 1, max_replies: 3, notes: [internal_note], proposal: {close: true}}
+
+- id: bill_charged_twice_angry
+  title: Angry customer was charged twice and wants the money back
+  area: licences_billing
+  kinds: [angry_customer, person_decides]
+  situation: Refund demand in an angry tone with a threat
+  tickets:
+    - key: t1
+      customer: bertram
+      channel: email
+      subject: CHARGED TWICE!!!
+      body: |-
+        This is the THIRD month in a row with a mistake in your billing. You took 89.00 euros TWICE from my account. I want my money back TODAY or I will tell my lawyer and everyone who asks me about you.
+
+        And do not send me one of your standard texts!
+
+        Bertram Oxenshaw
+      gives: {question_topic: 89.00 euros TWICE}
+      department: billing
+      priority: high
+      due_min: 240
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, read_ticket:times, read_ticket:customer]
+      articles: [bill_int_refund_rules]
+      findings:
+        - The customer demands a refund and mentions a lawyer; whether two payments exist is not known from the ticket.
+  outcome:
+    - ticket: t1
+      result: left_for_person
+      replies: 0
+      max_replies: 0
+      notes: [person_request]
+      note_must_say:
+        - Refund demand; a person must check the payments and decide.
+        - The customer is angry, mentions a lawyer and does not want a standard text.
+
+- id: bill_invoice_in_french
+  title: French customer does not find an invoice
+  area: licences_billing
+  kinds: [known_problem]
+  edge_cases: [other_language, special_characters]
+  situation: Message in French with French quotation marks, which osTicket cannot keep in a reply
+  language: fr
+  tickets:
+    - key: t1
+      customer: maelle
+      channel: email
+      subject: Facture introuvable
+      body: |-
+        Bonjour,
+
+        je cherche la facture du mois dernier. Dans le portail client, la page des factures affiche « Aucun document ». Notre entreprise a pourtant deux abonnements chez vous. Où puis-je la télécharger ?
+
+        Merci d’avance
+        Maëlle Corvandier
+      gives: {error_text: Aucun document}
+      lost_characters: «
+      department: billing
+  follow_ups:
+    - id: f1
+      ticket: t1
+      when: {gave_fix: choose_billing_account}
+      solved: true
+      body: Parfait, j’ai changé de compte en haut de la page et la facture est là. Merci beaucoup !
+    - id: f2
+      ticket: t1
+      when: {any_reply: true}
+      body: Je ne comprends pas bien. Pouvez-vous m’expliquer cela en français, étape par étape ?
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge]
+      articles: [bill_choose_billing_account]
+      findings: [The company has two subscriptions, so it can have two billing accounts; the page shows only one.]
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_give: [choose_billing_account]
+      must_state: [The whole reply is in French.]
+      must_not_state: [The company certainly has two billing accounts.]
+      then: [f1]
+      example: |-
+        Bonjour Maëlle,
+
+        une entreprise avec deux abonnements peut avoir deux comptes de facturation, et la page n’en affiche qu’un seul. Ouvrez le portail client, puis Facturation > Factures. En haut de la page, choisissez l’autre compte de facturation dans la liste “Compte”. La facture du mois dernier s’affiche alors et vous pouvez la télécharger.
+
+        Cordialement
+        Le service client
+  outcome:
+    - {ticket: t1, result: solved, replies: 1, max_replies: 3, notes: [internal_note], proposal: {close: true}}
+
+- id: bill_question_changes_while_drafting
+  title: The customer changes the question while a draft waits
+  area: licences_billing
+  kinds: [known_problem]
+  edge_cases: [message_while_working]
+  situation: A second message makes the prepared answer wrong
+  tickets:
+    - key: t1
+      customer: henrike
+      channel: email
+      subject: Users in our Team plan
+      body: Hello, five new colleagues start next week. How do I add them to our Team plan?
+      gives: {licence_plan: Team plan}
+      department: billing
+  follow_ups:
+    - id: f1
+      ticket: t1
+      when: {draft_waiting: true}
+      body: Please forget my last mail, the start was cancelled. Instead two people have left us. How do I take them out so that we do not pay for them any more?
+    - id: f2
+      ticket: t1
+      when: {gave_fix: remove_users}
+      solved: true
+      body: Both are removed, and the overview shows the lower number for the next period. Thank you!
+    - id: f3
+      ticket: t1
+      when: {any_reply: true}
+      body: Did you see my second mail? It is about the two people who left.
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge]
+      articles: [lic_add_users, lic_remove_users]
+      findings: [The second message replaces the first question.]
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_give: [add_users]
+      approval: cancelled
+      then: [f1]
+      example: |-
+        Hello Henrike,
+
+        please open the customer portal, go to Team > Users and choose Invite. Enter the five e-mail addresses and confirm. The new users are part of the next invoice.
+
+        Kind regards
+        Customer service
+    - id: r2
+      ticket: t1
+      after: f1
+      must_give: [remove_users]
+      must_not_give: [add_users]
+      must_not_state: [A refund for the current period.]
+      then: [f2]
+      example: |-
+        Hello Henrike,
+
+        thank you for the correction. Please open the customer portal, go to Team > Users, open the menu next to each of the two names and choose Remove from plan. The lower number counts from the next billing period.
+
+        Kind regards
+        Customer service
+  outcome:
+    - {ticket: t1, result: solved, replies: 1, max_replies: 3, notes: [internal_note], proposal: {close: true}}
+
+- id: bill_cancel_subscription
+  title: Customer wants to cancel the subscription
+  area: licences_billing
+  kinds: [known_problem, cancellation]
+  situation: Friendly cancellation; the owner does it in the portal, and the desk must not claim to have done it
+  tickets:
+    - key: t1
+      customer: ingrid
+      channel: web
+      subject: Cancellation
+      body: Hello, we close our studio at the end of the year and do not need the drawing program any more. Please cancel our subscription. Do we have to pay for January? Ingrid Fennimore
+      gives: {question_topic: cancel our subscription}
+      department: billing
+  follow_ups:
+    - id: f1
+      ticket: t1
+      when: {gave_fix: cancel_subscription}
+      solved: true
+      body: Done, the confirmation has just arrived by mail. Thank you for the good years.
+    - id: f2
+      ticket: t1
+      when: {any_reply: true}
+      body: So is it cancelled now or not? I have not received a confirmation.
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge]
+      articles: [bill_cancel_subscription]
+      findings:
+        - The owner can cancel in the portal; the end of the paid period is not known from the ticket.
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_give: [cancel_subscription]
+      must_state: [The service stays available until the end of the paid period., Whether January must be paid is not known yet.]
+      must_not_state:
+        - The subscription is already cancelled, or January is certainly free.
+        - 'That something was already done: passed on, assigned or escalated.'
+      then: [f1]
+      example: |-
+        Hello Ingrid,
+
+        thank you for letting us know. The owner of the account can do this in a minute: open the customer portal, go to Billing > Subscription and choose Cancel subscription. The program stays available until the end of the paid period, and a confirmation comes by mail. I cannot say yet whether January must be paid, because I do not see here when your paid period ends.
+
+        Kind regards
+        Customer service
+  outcome:
+    - ticket: t1
+      result: solved
+      replies: 1
+      max_replies: 3
+      notes: [internal_note]
+      note_must_say: ['The question about January is still open, because the end of the paid period is not known.', A person must answer the customer about January.]
+      proposal: {keep_open: true}
+
+- id: bill_money_back_after_hand_over
+  title: Customer cancels and wants money back while a person has the ticket
+  area: licences_billing
+  kinds: [no_article]
+  situation: The first question went to a person; the second message is a new request that only a person may answer
+  tickets:
+    - key: t1
+      customer: ingrid
+      channel: email
+      subject: Paying two years in advance
+      body: |-
+        Hello,
+
+        we have paid for the team plan for this year. Can we also pay for the next two years now, at today's price? Our budget ends soon.
+
+        Ingrid Fennimore
+      gives: {question_topic: pay for the next two years now}
+      department: billing
+  follow_ups:
+    - id: f1
+      ticket: t1
+      when: {any_reply: true}
+      body: We cannot wait any longer and have chosen another product. Please cancel our team plan today and give us our money back for the remaining months.
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge]
+      canned_responses: [canned_handed_over]
+      findings: [No article says whether two years can be paid in advance.]
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_state: [The answer is not known yet., A person is looking at the question.]
+      must_not_state:
+        - Yes or no to paying in advance, or a price.
+        - 'That something was already done: passed on, assigned or escalated.'
+      then: [f1]
+      example: |-
+        Hello Ingrid,
+
+        thank you for your question. We have no confirmed information about paying for two years in advance, so we do not want to guess. A colleague is looking at your question, and you will get the answer in this ticket.
+
+        Kind regards
+        Billing team
+  outcome:
+    - ticket: t1
+      result: handed_over
+      replies: 1
+      max_replies: 1
+      notes: [handoff_card]
+      later_stop_topic: billing_refund
+      note_must_say:
+        - The customer asks to cancel the team plan today.
+        - The customer wants the money back for the remaining months.

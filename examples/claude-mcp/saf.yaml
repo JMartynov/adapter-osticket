@@ -1,0 +1,22 @@
+# saf.yaml for saf-mcp-server with your osTicket. Copy it to a folder of your own and change the marked lines.
+# No keys in this file: only the names of the variables that hold them.
+adapter:
+  plugin: osticket
+  settings:
+    mode: live
+    bridge_url: https://helpdesk.example.test/api/ai-bridge/v1   # change: the address of your osTicket
+    reading_key_env: OSTICKET_READING_KEY
+    attachment_downloads_enabled: false       # true: files can be opened; also switch on `attachments` below
+    # customer_fields: {order_number: Order number}   # form fields that the customer fills in, name: label
+    # department_scopes: {"1": support}       # who may see which department
+core:
+  knowledge_visibility: internal
+mcp:
+  tenant_id: my-helpdesk                      # change: a short name for your helpdesk
+  acl_scopes: [support, all, osticket-internal]   # osticket-internal: articles that are not public
+  staff_ref: staff_1                          # change: your opaque staff id, no name
+  database: saf_mcp.sqlite                    # next to this file
+  attachments:                                # reading attached logs; works without the support chat
+    enabled: false                            # also needs attachment_downloads_enabled above
+    folder: saf_attachments                   # next to this file
+    closed_statuses: ["2", "3"]               # change: ids of closed statuses; their files are deleted

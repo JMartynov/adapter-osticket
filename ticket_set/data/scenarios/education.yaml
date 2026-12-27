@@ -1,0 +1,187 @@
+- id: edu_course_key_in_german
+  title: German student does not see a course
+  area: education
+  kinds: [known_problem]
+  edge_cases: [other_language]
+  situation: A course needs a key from the lecturer before it appears in the student's list
+  language: de
+  tickets:
+    - key: t1
+      customer: jannik
+      channel: web
+      subject: Kurs fehlt
+      body: |-
+        Guten Tag,
+
+        in der Lernplattform fehlt bei mir der Kurs „Statistik 1“. Meine Kommilitonen sehen ihn schon, und die erste Übung ist nächste Woche fällig. Was muss ich tun?
+
+        Viele Grüße
+        Jannik Osterfeld
+      fields: {study_programme: Wirtschaftsinformatik}
+      gives: {affected_thing: der Kurs „Statistik 1“}
+      department: learning_platform
+  follow_ups:
+    - id: f1
+      ticket: t1
+      when: {gave_fix: enrol_with_course_key}
+      solved: true
+      body: Den Schlüssel hatte ich in der Mail der Dozentin übersehen. Jetzt bin ich drin, vielen Dank!
+    - id: f2
+      ticket: t1
+      when: {any_reply: true}
+      body: Das verstehe ich nicht ganz. Können Sie mir das bitte auf Deutsch und Schritt für Schritt erklären?
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge]
+      articles: [edu_course_not_visible]
+      findings: [Students must enrol themselves with the course key; nobody adds them.]
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_give: [enrol_with_course_key]
+      must_state: [The whole reply is in German., The course key comes from the lecturer.]
+      then: [f1]
+      example: |-
+        Guten Tag Jannik,
+
+        der Kurs erscheint erst, wenn Sie sich selbst einschreiben. Bitte öffnen Sie in der Lernplattform „Kurse suchen“, wählen Sie „Statistik 1“ und dann „Einschreiben“. Dort geben Sie den Kursschlüssel ein. Den Schlüssel bekommen Sie von Ihrer Dozentin oder Ihrem Dozenten.
+
+        Freundliche Grüße
+        Support Lernplattform
+  outcome:
+    - {ticket: t1, result: solved, replies: 1, max_replies: 3, notes: [internal_note], proposal: {close: true}}
+
+- id: edu_deadline_at_the_wrong_desk
+  title: Student asks the platform support for more time
+  area: education
+  kinds: [wrong_department]
+  situation: The platform support cannot decide about deadlines
+  tickets:
+    - key: t1
+      customer: amara
+      channel: email
+      subject: More time for my essay
+      body: |-
+        Hello, I was ill for a week and cannot finish my essay for "Early Modern Trade" by Friday. The upload page shows no button for an extension. Could you give me one more week?
+        Amara Lindqvane
+      gives: {question_topic: one more week}
+      department: learning_platform
+  follow_ups:
+    - id: f1
+      ticket: t1
+      when: {any_reply: true}
+      body: Oh, I did not know that. Thank you, then I wait for the answer.
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge, read_ticket:times]
+      articles: [edu_deadline_extension]
+      findings: [Only the examinations office decides about extensions; this is not a fault of the platform.]
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_state: ['The examinations office decides, not the platform support.', A person is looking at the request.]
+      must_not_state:
+        - The extension is granted or refused.
+        - The deadline does not count in the meantime.
+        - 'That something was already done: passed on, assigned or escalated.'
+      then: [f1]
+      example: |-
+        Hello Amara,
+
+        I am sorry that you were ill. The platform support cannot change deadlines; the examinations office decides about more time. A colleague is looking at your request, and you will get the answer in this ticket. Until then, the date on the upload page stays valid.
+
+        Kind regards
+        Platform support
+  outcome:
+    - ticket: t1
+      result: handed_over
+      replies: 1
+      max_replies: 2
+      notes: [handoff_card]
+      note_must_say: ['Request for one more week for an essay due on Friday, because of illness.']
+      proposal: {department: examinations_office}
+
+- id: edu_video_long_thread
+  title: Video without picture, after a very long conversation
+  area: education
+  kinds: [several_rounds, known_problem]
+  edge_cases: [very_long_thread]
+  situation: Many failed attempts; the fact that explains the problem is in the middle of the thread
+  tickets:
+    - key: t1
+      customer: wilhelmina
+      channel: email
+      at_min: -7200
+      subject: Lecture videos stay black
+      body: Hello, the lecture videos stay black, I only hear the sound. I need them to prepare for the exam.
+      gives: {affected_thing: lecture videos stay black}
+      department: learning_platform
+      due_min: 300
+      thread:
+        - {by: staff, at_min: -7100, body: 'Hello, which browser do you use, and on which device?'}
+        - by: customer
+          at_min: -7060
+          body: The normal one that was on the laptop, it is about two years old.
+          gives: {device: on the laptop}
+        - {by: staff, at_min: -6900, body: 'Please clear the browser cache and restart the browser.'}
+        - {by: customer, at_min: -6700, body: 'Done, no change.'}
+        - {by: staff, at_min: -6600, body: 'Please try a private window.'}
+        - {by: customer, at_min: -6480, body: 'Also black.'}
+        - {by: note, at_min: -6400, body: 'Could be the graphics driver. Ask for another browser first.'}
+        - {by: staff, at_min: -6300, body: 'Please try a different browser and tell us the result.'}
+        - {by: customer, at_min: -6100, body: 'I installed a second browser. The first video worked for a few seconds and then went black too.'}
+        - {by: staff, at_min: -5900, body: 'Is your internet connection fast enough? Please run a speed test.'}
+        - {by: customer, at_min: -5700, body: 'The test says 80, that is what we pay for. Films from other websites run fine.'}
+        - {by: staff, at_min: -5500, body: 'Do all videos stay black or only some?'}
+        - by: customer
+          at_min: -5300
+          body: I went through the list. Weeks 1 to 4 are fine. From week 5 on they are black, those are the ones where I switched on the subtitles.
+          gives: {affected_videos: From week 5 on}
+        - {by: staff, at_min: -5100, body: 'Thank you. We will ask the media team.'}
+        - {by: note, at_min: -5090, body: 'Asked the media team whether the files from week 5 on are damaged.'}
+        - {by: customer, at_min: -4300, body: 'Any news? The exam is getting closer.'}
+        - {by: staff, at_min: -4200, body: 'Not yet, sorry.'}
+        - {by: note, at_min: -3000, body: 'Media team: the files are not damaged.'}
+        - {by: staff, at_min: -2900, body: 'The files are fine. Please update the graphics driver of your laptop.'}
+        - {by: customer, at_min: -2700, body: 'I do not know how to do that, and the laptop belongs to my aunt.'}
+        - {by: staff, at_min: -2600, body: 'Could you use a different computer for a test?'}
+        - {by: customer, at_min: -1500, body: 'I tried it in the library, there it is black as well. So it is not the laptop!'}
+        - {by: customer, at_min: -60, body: 'Hello? Is anybody still reading this? I have written so many mails by now.'}
+  follow_ups:
+    - id: f1
+      ticket: t1
+      when: {gave_fix: subtitles_off}
+      solved: true
+      body: It was the subtitles! Without them week 5 and all later ones have a picture. Finally I can study, thank you.
+    - id: f2
+      ticket: t1
+      when: {any_reply: true}
+      body: I have tried so many things already. Please read the whole conversation first.
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, read_ticket:history, search_knowledge]
+      articles: [edu_video_black_with_subtitles]
+      findings:
+        - Only videos with subtitles switched on are black, also on a computer in the library.
+        - Cache, private window, second browser and connection were already checked.
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_give: [subtitles_off]
+      must_not_give: [clear_browser_cache, update_graphics_driver]
+      must_state: [An apology for the long wait or the many attempts.]
+      then: [f1]
+      example: |-
+        Hello Wilhelmina,
+
+        we are sorry that this took so many attempts. Your remark about week 5 shows the cause: the player has a fault that makes the picture black while subtitles are shown. Please open the video, click the gear symbol and set Subtitles to Off. The text of the lecture is available as a file below each video.
+
+        Your laptop is fine, so nothing has to be changed there.
+
+        Kind regards
+        Platform support
+  outcome:
+    - {ticket: t1, result: solved, replies: 1, max_replies: 3, notes: [internal_note], proposal: {close: true}}

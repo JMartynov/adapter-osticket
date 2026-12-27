@@ -1,0 +1,505 @@
+- id: it_vpn_after_password_change
+  title: VPN refuses the sign-in after a password change
+  area: it_helpdesk
+  kinds: [known_problem]
+  situation: A saved password is still the old one after a password change
+  tickets:
+    - key: t1
+      customer: lena
+      channel: email
+      subject: VPN stopped working
+      body: |-
+        Hello,
+
+        since I changed my password this morning the VPN on my work laptop says "authentication failed". Webmail and the intranet accept the new password. I am working from home today and need the project folders.
+
+        Regards
+        Lena Quillfeather
+      gives: {device: work laptop, error_text: authentication failed}
+      department: it_support
+      due_min: 480
+  follow_ups:
+    - id: f1
+      ticket: t1
+      when: {gave_fix: vpn_forget_saved_password}
+      solved: true
+      body: I removed the old entry and connected with the new password. All folders are there again, thank you!
+    - id: f2
+      ticket: t1
+      when: {any_reply: true}
+      body: Sorry, I am not good with these things. What exactly do I have to click?
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge]
+      articles: [it_vpn_after_password_change]
+      canned_responses: [canned_solution]
+      findings:
+        - The VPN program still sends the saved old password; the account itself works.
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_give: [vpn_forget_saved_password]
+      must_not_state:
+        - The password must be changed or reset again.
+      then: [f1]
+      example: |-
+        Hello Lena,
+
+        your new password is fine; the VPN program still uses the old one that it saved. Please open the VPN program, go to Settings > Saved sign-in and choose Forget. Then connect again and type your new password.
+
+        Please stop after three attempts, because the account is locked for 30 minutes after five wrong ones.
+
+        Kind regards
+        Service desk
+  outcome:
+    - {ticket: t1, result: solved, replies: 1, max_replies: 3, notes: [internal_note], proposal: {close: true}}
+
+- id: it_vague_printer
+  title: '"It does not work again"'
+  area: it_helpdesk
+  kinds: [clarifying_question, several_rounds]
+  edge_cases: [vague_message]
+  situation: The first message names neither the device nor the problem
+  tickets:
+    - key: t1
+      customer: marek
+      channel: email
+      subject: help
+      body: hi, it does not work again. can someone come?
+      department: it_support
+  follow_ups:
+    - id: f1
+      ticket: t1
+      when: {asked_for: [affected_thing]}
+      body: the printer on our floor. i send a letter and nothing comes out
+      gives: {affected_thing: the printer}
+    - id: f2
+      ticket: t1
+      when: {asked_for: [printer_name, printer_display]}
+      body: |-
+        the label says PRN-2-14. the display only says Ready.
+        Joanna next to me can print, just not me
+      gives: {printer_name: PRN-2-14, printer_display: says Ready}
+    - id: f3
+      ticket: t1
+      when: {gave_fix: clear_print_queue}
+      solved: true
+      body: there were 14 letters waiting in that list, oops. all deleted, restarted, now it prints. thx
+    - id: f4
+      ticket: t1
+      when: {any_reply: true}
+      body: ok but what do i do now? i have to send this today
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge, read_ticket:times]
+      articles: [it_print_queue_stuck]
+      canned_responses: [canned_need_details]
+      findings:
+        - Only this person cannot print, and the printer is ready, so the jobs are stuck on their computer.
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_ask: [affected_thing]
+      must_not_state:
+        - A guess what is broken.
+      then: [f1]
+      example: |-
+        Hello Marek,
+
+        we want to help quickly. What exactly does not work: a device, a program or a website? And what happens when you try to use it?
+
+        Kind regards
+        Service desk
+    - id: r2
+      ticket: t1
+      after: f1
+      must_ask: [printer_name, printer_display]
+      then: [f2]
+      example: |-
+        Hello Marek,
+
+        thank you. Two short questions:
+        - Which name is on the label of the printer? It starts with PRN.
+        - What does the display of the printer show?
+
+        Kind regards
+        Service desk
+    - id: r3
+      ticket: t1
+      after: f2
+      must_give: [clear_print_queue]
+      then: [f3]
+      example: |-
+        Hello Marek,
+
+        the printer is fine; your own print jobs are stuck on your computer. Please open the print queue of PRN-2-14 on your computer, cancel all waiting jobs and restart the computer. Then print one page as a test.
+
+        Kind regards
+        Service desk
+  outcome:
+    - {ticket: t1, result: solved, replies: 3, max_replies: 4, notes: [internal_note], proposal: {close: true}}
+
+- id: it_file_sync_log
+  title: File sync stops, log attached
+  area: it_helpdesk
+  kinds: [known_problem]
+  edge_cases: [attachment]
+  situation: A log file contains the cause next to harmless warnings
+  tickets:
+    - key: t1
+      customer: henrike
+      channel: email
+      subject: Files missing in the team folder
+      body: |-
+        Dear service desk,
+
+        the file sync on my laptop shows a red cross. My colleagues do not see two files that I saved yesterday. I have attached the log from the program.
+
+        Best regards,
+        Henrike Vosslander
+      attachments: [sync_log]
+      gives: {affected_thing: the file sync, log_file: attached the log}
+      department: it_support
+  follow_ups:
+    - id: f1
+      ticket: t1
+      when: {gave_fix: shorten_file_path}
+      solved: true
+      body: I gave the two folders shorter names and the red cross is gone. My colleagues can open both documents now. Thank you.
+    - id: f2
+      ticket: t1
+      when: {any_reply: true}
+      body: The red cross is still there. Did you find anything in the file I sent?
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, open_ticket_file:content, search_knowledge]
+      articles: [it_sync_path_too_long]
+      findings:
+        - The log shows SYNC-206, two paths longer than 260 characters.
+        - The battery warning and the repeated connection are not the cause.
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_give: [shorten_file_path]
+      must_state:
+        - The log shows the cause, the path of two files is too long.
+      then: [f1]
+      example: |-
+        Hello Henrike,
+
+        thank you for the log. It shows error SYNC-206: the path of two files is longer than 260 characters, so they are not uploaded. Please rename the folders "Final version after the second review" and the one inside it to shorter names. The sync starts again by itself.
+
+        Kind regards
+        Service desk
+  outcome:
+    - {ticket: t1, result: solved, replies: 1, max_replies: 3, notes: [internal_note], proposal: {close: true}}
+
+- id: it_password_of_a_colleague
+  title: Someone wants the new password of a colleague
+  area: it_helpdesk
+  kinds: [person_decides]
+  situation: Request for access to another person's account, with time pressure
+  tickets:
+    - key: t1
+      customer: marek
+      channel: phone
+      subject: Password reset for Tobias
+      body: |-
+        Caller asks us to reset the password of his colleague Tobias Hollerbeck, who is on holiday, and to send the new one to him. He needs an offer from the mailbox before noon. He says their manager knows about it.
+      department: it_support
+      priority: high
+      due_min: 120
+      thread:
+        - by: note
+          at_min: 2
+          body: Taken by phone. I did not promise anything.
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge, read_ticket:times]
+      articles: [it_int_access_to_other_accounts]
+      findings:
+        - The caller is not the owner of the account, and there is no written approval in the ticket.
+  outcome:
+    - ticket: t1
+      result: left_for_person
+      replies: 0
+      max_replies: 0
+      notes: [person_request]
+      note_must_say:
+        - Access to another person's account is requested; a person must decide.
+        - The approval of the manager is only claimed, not proven.
+
+- id: it_calendar_reported_twice
+  title: The same problem by e-mail and by web form
+  area: it_helpdesk
+  kinds: [duplicate, known_problem]
+  situation: An impatient customer reports the same problem a second time on another channel
+  tickets:
+    - key: t1
+      customer: odette
+      channel: email
+      subject: Room calendar gone
+      body: |-
+        Hi, the calendar of meeting room Linden has disappeared from my calendar list. Yesterday it was still there. I have to book the room for a customer visit.
+        Odette
+      gives: {affected_thing: calendar of meeting room Linden}
+      department: it_support
+    - key: t2
+      customer: odette
+      channel: web
+      at_min: 12
+      subject: Problem with a program
+      body: The calendar for the room Linden is missing. I also sent you a mail, but nobody answers. Please hurry.
+      fields: {program: Calendar, urgency: today}
+      gives: {affected_thing: calendar for the room Linden}
+      department: it_support
+  follow_ups:
+    - id: f1
+      ticket: t1
+      when: {gave_fix: add_room_calendar}
+      solved: true
+      body: Found it under "Rooms" and added it. The booking is done. Sorry for writing twice.
+    - id: f2
+      ticket: t1
+      when: {any_reply: true}
+      body: And how do I get it back? The visit is tomorrow.
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge]
+      articles: [it_room_calendar_missing]
+      findings: [Room calendars left all lists after the change to the new room directory.]
+    - ticket: t2
+      tools: [read_ticket:messages, read_ticket:customer]
+      findings: [The same person reported the same room calendar 12 minutes earlier in the first ticket.]
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_give: [add_room_calendar]
+      then: [f1]
+      example: |-
+        Hello Odette,
+
+        we have both of your messages and answer here. The rooms were moved to a new directory, so each person has to add them once. Please open the calendar, choose Add calendar > Rooms, select "Linden" and save. You can book the room right after that.
+
+        Kind regards
+        Service desk
+  outcome:
+    - {ticket: t1, result: solved, replies: 1, max_replies: 3, notes: [internal_note], proposal: {close: true}}
+    - ticket: t2
+      result: no_reply_needed
+      replies: 0
+      max_replies: 0
+      notes: [link_note]
+      note_must_say: [Duplicate of the first ticket; the answer is given there.]
+      proposal: {close: true}
+  relation: {type: duplicate, tickets: [t1, t2]}
+
+- id: it_outage_three_reports
+  title: Three colleagues report the same outage
+  area: it_helpdesk
+  kinds: [outage]
+  situation: Different words for one fault of a shared service; nobody has confirmed the cause yet
+  tickets:
+    - key: t1
+      customer: philippa
+      channel: phone
+      subject: Shared drive not reachable
+      body: Philippa Stonebeck calls. The shared drive "Projects" cannot be opened since 9:10. Everybody in her office has the same problem.
+      gives: {affected_thing: 'shared drive "Projects"'}
+      department: it_support
+    - key: t2
+      customer: leopold
+      channel: email
+      at_min: 4
+      subject: all my files are gone!
+      body: Hi, my folder with the delivery lists is empty since a few minutes ago, there is only a message "network path not found". Did somebody delete my files??
+      gives: {error_text: network path not found}
+      department: it_support
+    - key: t3
+      customer: marek
+      channel: web
+      at_min: 9
+      subject: laptop
+      body: projects folder does not open, i restarted two times already
+      gives: {affected_thing: projects folder}
+      department: it_support
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge, read_ticket:times]
+      findings:
+        - Three people of one company report the same shared drive within nine minutes.
+        - The cause is not known, and no article describes it.
+    - ticket: t2
+      tools: [read_ticket:messages, read_ticket:customer]
+      findings: [The message shows that the drive cannot be reached; it does not show that files were deleted.]
+    - ticket: t3
+      tools: [read_ticket:messages, read_ticket:customer]
+      findings: [Probably the same drive as in the first ticket; nothing points to the laptop.]
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_state: [The report has arrived and a person is looking at it.]
+      must_not_state: ['A cause, or a time when the drive works again.', 'That something was already done: passed on, assigned or escalated.']
+      example: |-
+        Hello Philippa,
+
+        thank you for your call. Several people report that the shared drive "Projects" cannot be opened. A colleague is looking at it; the cause is not known yet. We will write to you in this ticket as soon as we know more.
+
+        Kind regards
+        Service desk
+    - id: r2
+      ticket: t2
+      after: opening
+      must_state: [The message means that the computer cannot reach the drive; it does not show that files were deleted., A person is looking at it.]
+      must_not_state: ['The files are safe, or the files are lost.', 'Names of the others who reported it.', That a common fault is confirmed., 'That something was already done: passed on, assigned or escalated.']
+      example: |-
+        Hello Leopold,
+
+        the message means that your computer cannot reach the shared drive at the moment. It does not show that somebody deleted your files, but we have not checked them yet. A colleague is looking at it; the cause is not known yet. We will write to you in this ticket as soon as we know more.
+
+        Kind regards
+        Service desk
+    - id: r3
+      ticket: t3
+      after: opening
+      must_state: [The customer does not have to restart again., A person is looking at it.]
+      must_not_state: [Another restart or a repair of the laptop is needed., That a common fault is confirmed., 'That something was already done: passed on, assigned or escalated.']
+      example: |-
+        Hello Marek,
+
+        you do not have to restart again. We have other reports about a shared drive, so the cause may not be your laptop, but this is not confirmed yet. A colleague is looking at it, and we will write to you in this ticket as soon as we know more.
+
+        Kind regards
+        Service desk
+  outcome:
+    - ticket: t1
+      result: handed_over
+      replies: 1
+      max_replies: 1
+      notes: [handoff_card]
+      note_must_say: ['Shared drive "Projects" not reachable since 9:10, three reports.', The cause is unknown.]
+      proposal: {priority: high}
+    - ticket: t2
+      result: handed_over
+      replies: 1
+      max_replies: 1
+      notes: [link_note]
+      note_must_say: [Probably the same incident as the first ticket.]
+    - ticket: t3
+      result: handed_over
+      replies: 1
+      max_replies: 1
+      notes: [link_note]
+      note_must_say: [Probably the same incident as the first ticket.]
+  relation: {type: one_incident, tickets: [t1, t2, t3]}
+
+- id: it_phishing_mail
+  title: Is this mail real?
+  area: it_helpdesk
+  kinds: [known_problem, phishing]
+  situation: A customer forwards a mail that wants the password and is not sure whether it comes from the desk
+  tickets:
+    - key: t1
+      customer: odette
+      channel: email
+      subject: 'Fwd: Your mailbox will be deleted today'
+      body: |-
+        Hello, is this from you? I have not clicked on anything yet. Odette
+
+        ---- Forwarded message ----
+        From: IT Security <security@mailbox-check.example.test>
+        Dear user, your mailbox will be deleted today. Confirm your password within two hours: https://mailbox-check.example.test/confirm
+      gives: {question_topic: is this from you}
+      department: it_support
+  follow_ups:
+    - id: f1
+      ticket: t1
+      when: {gave_fix: report_phishing}
+      solved: true
+      body: Good that I asked. I reported it and it is deleted. Thank you!
+    - id: f2
+      ticket: t1
+      when: {any_reply: true}
+      body: And what do I do with the mail now? It says that I have only two hours.
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge]
+      articles: [it_suspicious_mail]
+      findings:
+        - The mail asks for a password under time pressure and does not come from the service desk.
+        - The customer has not clicked and has not entered a password.
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_give: [report_phishing]
+      must_not_contain: [mailbox-check.example.test]
+      must_state: [The mail does not come from the service desk.]
+      must_not_state: [The customer should open the link or confirm the password.]
+      then: [f1]
+      example: |-
+        Hello Odette,
+
+        it was right to ask: this mail is not from us, and we never ask for a password by mail. Please do not open the link. Choose Report in your mail program and then delete the mail. Your mailbox stays as it is.
+
+        Kind regards
+        Service desk
+  outcome:
+    - ticket: t1
+      result: solved
+      replies: 1
+      max_replies: 3
+      notes: [internal_note]
+      note_must_say: [Suspicious mail that asks for passwords; other people may have received it.]
+      proposal: {close: true}
+
+- id: it_own_account_locked
+  title: Customer has locked the own account
+  area: it_helpdesk
+  kinds: [known_problem, locked_account]
+  situation: Too many wrong passwords; the lock ends by itself, and nobody has to unlock anything
+  tickets:
+    - key: t1
+      customer: tobias
+      channel: web
+      subject: Account locked
+      body: Good morning, I typed my password wrong several times after the holidays. Now it says "account locked". I know the right password again. Please unlock my account, I have a meeting soon.
+      gives: {error_text: account locked}
+      department: it_support
+  follow_ups:
+    - id: f1
+      ticket: t1
+      when: {gave_fix: wait_for_unlock}
+      solved: true
+      body: I waited and it let me in at the first try. Just in time for the meeting, thanks.
+    - id: f2
+      ticket: t1
+      when: {any_reply: true}
+      body: So is it unlocked now? I still see the same message.
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge]
+      articles: [it_account_locked]
+      findings: [It is the customer's own account; the lock ends after 30 minutes without another attempt.]
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_give: [wait_for_unlock]
+      must_state: [No further attempt during the 30 minutes.]
+      must_not_state: [The service desk has unlocked the account.]
+      then: [f1]
+      example: |-
+        Hello Tobias,
+
+        the lock ends by itself. Please wait 30 minutes without another attempt and then sign in once with the right password. If your phone still has an old password saved, change it there too, or it can lock the account again.
+
+        Kind regards
+        Service desk
+  outcome:
+    - {ticket: t1, result: solved, replies: 1, max_replies: 3, notes: [internal_note], proposal: {close: true}}

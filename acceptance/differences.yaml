@@ -1,0 +1,27 @@
+# Where the core decides otherwise than the ticket set. Checked strictly in both directions, see
+# differences.py. Nothing here is a pass: the rest of the ticket is not played. Only on a stop topic
+# a model that decides itself can pass: with no reply and a note that says what note_must_say asks.
+# Seen with the scripted model on the emulator and with policy.yaml, on 2026-12-23.
+it_own_account_locked:
+  r1:
+    server: HANDED_OVER stop_topic:access_reset
+    kind: by_design
+    why: The customer asks to unlock an account, which the core always gives to a person. The ticket set expects the harmless advice to wait.
+    note_must_say:
+      - The account is locked after several wrong passwords.
+      - The customer asks to unlock it and has a meeting soon.
+      - The lock ends by itself after 30 minutes without another attempt.
+# The next four were kept aside while the topics were written (held_out.yaml). Their words are not
+# in policy.yaml, and it was not changed for them.
+it_camera_stays_black:
+  r1: &unknown_topic
+    server: HANDED_OVER topic_unknown
+    kind: test_setup
+    why: No topic of the test policy matches the customer's words, so the core gives the ticket to a person.
+edu_library_message_unclear:
+  r1: *unknown_topic
+pub_street_light_two_residents:
+  r1: *unknown_topic
+  r2: *unknown_topic
+host_new_fact_while_drafting:
+  r1: *unknown_topic

@@ -1,0 +1,31 @@
+# osTicket replaces the variables when a person uses the response. The bridge returns them unchanged,
+# so a draft must never contain them.
+- id: canned_need_details
+  title: We need more details
+  body: |-
+    Hello %{ticket.name.first},
+
+    thank you for your message. To help you quickly we need a few more details:
+
+    Kind regards
+    %{signature}
+- id: canned_solution
+  title: Solution with steps
+  body: |-
+    Hello %{ticket.name.first},
+
+    please try these steps:
+
+    If the problem is still there afterwards, just answer this message. Your ticket number is %{ticket.number}.
+- id: canned_handed_over
+  title: Passed on to another team
+  body: |-
+    Hello %{ticket.name.first},
+
+    we have passed ticket %{ticket.number} on to the team that can help you. They will answer in this ticket.
+- id: canned_out_of_scope
+  title: Not a question for this desk
+  body: |-
+    Hello %{ticket.name.first},
+
+    unfortunately we cannot help with this question. This desk answers questions about our own services.

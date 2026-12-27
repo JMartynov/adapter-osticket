@@ -1,0 +1,112 @@
+# One osTicket test stand (T-07). Local tests only. Start it with stand.py, which writes the
+# variables, among them generated passwords, to docker/.run/<version>.env.
+#
+# Networks: osTicket, database and Mailpit are only in "inside", which has no way out. Docker
+# publishes no port from such a network, so "gateway", which holds no data, passes the two local
+# ports on. The smoke test checks that osTicket cannot reach the internet.
+services:
+  osticket:
+    image: ${OST_IMAGE:?use docker/stand.py}
+    build:
+      context: .
+      args:
+        PHP_IMAGE: ${OST_PHP_IMAGE}
+        MAILPIT_IMAGE: ${OST_MAILPIT_IMAGE}
+        OSTICKET_VERSION: ${OST_VERSION}
+        OSTICKET_SHA256: ${OST_SHA256}
+    environment:
+      OST_WEB_PORT: ${OST_WEB_PORT}
+      OST_ADMIN_USER: ${OST_ADMIN_USER}
+      OST_ADMIN_PASSWORD: ${OST_ADMIN_PASSWORD}
+      OST_DB_PASSWORD: ${OST_DB_PASSWORD}
+      # Read by the bridge's dev-only endpoints (T-08). Never set these outside a test stand.
+      OSTICKET_TEST_MODE: "1"
+      OSTICKET_TEST_KEY: ${OST_BRIDGE_TEST_KEY}
+    volumes:
+      - type: bind
+        source: ${OST_BRIDGE_PATH}
+        target: /var/www/html/include/plugins/ai-bridge
+        read_only: true
+        bind:
+          create_host_path: false
+    networks: [inside]
+    dns: [127.0.0.1]
+    depends_on:
+      db: {condition: service_healthy}
+      mailpit: {condition: service_healthy}
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 768m
+    cpus: 2
+    pids_limit: 256
+
+  db:
+    image: ${OST_MARIADB_IMAGE}
+    environment:
+      MARIADB_DATABASE: osticket
+      MARIADB_USER: osticket
+      MARIADB_PASSWORD: ${OST_DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${OST_DB_ROOT_PASSWORD}
+    volumes:
+      - db:/var/lib/mysql
+    networks: [inside]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      start_period: 60s
+      retries: 20
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 768m
+    cpus: 2
+    pids_limit: 256
+
+  mailpit:
+    image: ${OST_MAILPIT_IMAGE}
+    environment:
+      MP_DISABLE_VERSION_CHECK: "true"
+    networks: [inside]
+    dns: [127.0.0.1]
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 256m
+    cpus: 1
+    pids_limit: 128
+
+  gateway:
+    image: ${OST_IMAGE}
+    pull_policy: never
+    entrypoint: ["docker-php-entrypoint"]
+    command: ["apache2-foreground"]
+    ports:
+      - "127.0.0.1:${OST_WEB_PORT}:80"
+      - "127.0.0.1:${OST_MAIL_PORT}:8025"
+    volumes:
+      - type: bind
+        source: ./gateway.conf
+        target: /etc/apache2/sites-enabled/000-default.conf
+        read_only: true
+    networks: [inside, ports]
+    depends_on:
+      osticket: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8025/readyz"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    cpus: 1
+    pids_limit: 128
+
+networks:
+  inside:
+    internal: true
+  ports: {}
+
+volumes:
+  db:

@@ -1,0 +1,931 @@
+{
+ "about": "Raw results of E-18 to E-21 (docs/osticket-workflows.md, section 4), 2026-12-23, on unmodified osTicket in the Docker stands. Made-up data only. The generated message id of the mail was left out.",
+ "results": {
+  "1.18.5": {
+   "setup": {
+    "parent": 1,
+    "child": 2,
+    "parent_thread": 1,
+    "child_thread": 2,
+    "parent_number": "146094",
+    "child_number": "890174",
+    "priority_field": {
+     "id": "22"
+    }
+   },
+   "reply_mail": [
+    "Re: Merge child [#890174]"
+   ],
+   "E19": {
+    "status": 201,
+    "body": "{\"value\":\"Emergency\",\"id\":\"22\",\"msg\":\"Priority Level updated successfully\"}",
+    "before": {
+     "row": {
+      "ticket_id": "1",
+      "ticket_pid": null,
+      "status_id": "1",
+      "dept_id": "1",
+      "staff_id": "0",
+      "flags": "0",
+      "isanswered": "0",
+      "isoverdue": "0",
+      "closed": null,
+      "created": "2026-12-23 12:06:32",
+      "updated": "2026-12-23 12:06:32",
+      "lastupdate": "2026-12-23 12:06:32",
+      "est_duedate": "2026-12-28 12:06:32"
+     },
+     "events": [
+      {
+       "id": "1",
+       "name": "created",
+       "data": null,
+       "staff_id": "0"
+      }
+     ],
+     "cdata": {
+      "ticket_id": "1",
+      "subject": "Merge parent",
+      "priority": "2"
+     }
+    },
+    "after": {
+     "row": {
+      "ticket_id": "1",
+      "ticket_pid": null,
+      "status_id": "1",
+      "dept_id": "1",
+      "staff_id": "0",
+      "flags": "0",
+      "isanswered": "0",
+      "isoverdue": "0",
+      "closed": null,
+      "created": "2026-12-23 12:06:32",
+      "updated": "2026-12-23 12:06:43",
+      "lastupdate": "2026-12-23 12:06:43",
+      "est_duedate": "2026-12-28 12:06:32"
+     },
+     "events": [
+      {
+       "id": "1",
+       "name": "created",
+       "data": null,
+       "staff_id": "0"
+      },
+      {
+       "id": "3",
+       "name": "edited",
+       "data": "{\"0\":[\"Normal\",2],\"1\":[\"Emergency\",4],\"fields\":{\"22\":[[\"Normal\",2],[\"Emergency\",4]]}}",
+       "staff_id": "1"
+      }
+     ],
+     "cdata": {
+      "ticket_id": "1",
+      "subject": "Merge parent",
+      "priority": "4"
+     }
+    }
+   },
+   "merge": true,
+   "E18": {
+    "child_getThread": "TicketThread 2 C",
+    "returned": "NoteThreadEntry",
+    "errors": [],
+    "row": [
+     {
+      "id": "4",
+      "pid": "0",
+      "thread_id": "2",
+      "type": "N",
+      "flags": "0",
+      "staff_id": "1",
+      "user_id": "0",
+      "created": "2026-12-23 12:06:48",
+      "updated": "2026-12-23 12:06:48",
+      "body": "Note on child [ref:x1]"
+     }
+    ],
+    "entries_through_child": [
+     4
+    ],
+    "entries_through_parent": [
+     1,
+     2,
+     3
+    ],
+    "ticket_rows_changed": [
+     false,
+     false
+    ]
+   },
+   "E20_subject_only": {
+    "status": 201,
+    "body": "854211",
+    "entries": [
+     {
+      "id": "5",
+      "pid": "0",
+      "thread_id": "3",
+      "type": "M",
+      "flags": "513",
+      "staff_id": "0",
+      "user_id": "2",
+      "created": "2026-12-23 12:06:54",
+      "updated": "2026-12-23 12:06:54",
+      "body": "Answer subject_only"
+     }
+    ],
+    "tickets": [
+     {
+      "ticket_id": "3",
+      "number": "854211",
+      "ticket_pid": null,
+      "status_id": "1"
+     }
+    ]
+   },
+   "E20_reply_headers": {
+    "status": 201,
+    "body": "890174",
+    "entries": [
+     {
+      "id": "6",
+      "pid": "0",
+      "thread_id": "1",
+      "type": "M",
+      "flags": "1568",
+      "staff_id": "0",
+      "user_id": "2",
+      "created": "2026-12-23 12:06:59",
+      "updated": "2026-12-23 12:06:59",
+      "body": "Answer reply_headers"
+     }
+    ],
+    "tickets": []
+   },
+   "E20_reply_headers_other_sender": {
+    "status": 201,
+    "body": "153170",
+    "entries": [
+     {
+      "id": "7",
+      "pid": "0",
+      "thread_id": "4",
+      "type": "M",
+      "flags": "513",
+      "staff_id": "0",
+      "user_id": "3",
+      "created": "2026-12-23 12:07:03",
+      "updated": "2026-12-23 12:07:03",
+      "body": "Answer reply_headers_other_sender"
+     }
+    ],
+    "tickets": [
+     {
+      "ticket_id": "4",
+      "number": "153170",
+      "ticket_pid": null,
+      "status_id": "1"
+     }
+    ]
+   },
+   "child_after": {
+    "ticket_id": "2",
+    "ticket_pid": "1",
+    "status_id": "3",
+    "dept_id": "1",
+    "staff_id": "1",
+    "flags": "1",
+    "isanswered": "1",
+    "isoverdue": "0",
+    "closed": "2026-12-23 12:06:46",
+    "created": "2026-12-23 12:06:32",
+    "updated": "2026-12-23 12:06:46",
+    "lastupdate": "2026-12-23 12:06:46",
+    "est_duedate": "2026-12-28 12:06:32"
+   },
+   "parent_after": {
+    "ticket_id": "1",
+    "ticket_pid": null,
+    "status_id": "1",
+    "dept_id": "1",
+    "staff_id": "0",
+    "flags": "17",
+    "isanswered": "0",
+    "isoverdue": "0",
+    "closed": null,
+    "created": "2026-12-23 12:06:32",
+    "updated": "2026-12-23 12:06:59",
+    "lastupdate": "2026-12-23 12:06:59",
+    "est_duedate": "2026-12-28 12:06:32"
+   },
+   "core_differences": [],
+   "E21": {
+    "text": "A “ B ” C „ D ‚ E ‘ F ’ G ‹ H › I – J — K … L » M",
+    "note": {
+     "body": "A “ B ” C „ D ‚ E ‘ F ’ G ‹ H › I – J — K … L » M",
+     "format": "text",
+     "exact": true
+    },
+    "reply": {
+     "body": "A “ B ” C „ D ‚ E ‘ F ’ G ‹ H › I – J — K … L » M",
+     "format": "text",
+     "exact": true
+    },
+    "mail_text_has_it_exactly": true,
+    "mail_html_has_it_exactly": true
+   }
+  },
+  "1.17.9": {
+   "setup": {
+    "parent": 1,
+    "child": 2,
+    "parent_thread": 1,
+    "child_thread": 2,
+    "parent_number": "927357",
+    "child_number": "834513",
+    "priority_field": {
+     "id": "22"
+    }
+   },
+   "reply_mail": [
+    "Re: Merge child [#834513]"
+   ],
+   "E19": {
+    "status": 201,
+    "body": "{\"value\":\"Emergency\",\"id\":\"22\",\"msg\":\"Priority Level updated successfully\"}",
+    "before": {
+     "row": {
+      "ticket_id": "1",
+      "ticket_pid": null,
+      "status_id": "1",
+      "dept_id": "1",
+      "staff_id": "0",
+      "flags": "0",
+      "isanswered": "0",
+      "isoverdue": "0",
+      "closed": null,
+      "created": "2026-12-23 16:32:23",
+      "updated": "2026-12-23 16:32:23",
+      "lastupdate": "2026-12-23 16:32:23",
+      "est_duedate": "2026-12-28 16:32:23"
+     },
+     "events": [
+      {
+       "id": "1",
+       "name": "created",
+       "data": null,
+       "staff_id": "0"
+      }
+     ],
+     "cdata": {
+      "ticket_id": "1",
+      "subject": "Merge parent",
+      "priority": "2"
+     }
+    },
+    "after": {
+     "row": {
+      "ticket_id": "1",
+      "ticket_pid": null,
+      "status_id": "1",
+      "dept_id": "1",
+      "staff_id": "0",
+      "flags": "0",
+      "isanswered": "0",
+      "isoverdue": "0",
+      "closed": null,
+      "created": "2026-12-23 16:32:23",
+      "updated": "2026-12-23 16:32:29",
+      "lastupdate": "2026-12-23 16:32:29",
+      "est_duedate": "2026-12-28 16:32:23"
+     },
+     "events": [
+      {
+       "id": "1",
+       "name": "created",
+       "data": null,
+       "staff_id": "0"
+      },
+      {
+       "id": "3",
+       "name": "edited",
+       "data": "{\"0\":[\"Normal\",2],\"1\":[\"Emergency\",4],\"fields\":{\"22\":[[\"Normal\",2],[\"Emergency\",4]]}}",
+       "staff_id": "1"
+      }
+     ],
+     "cdata": {
+      "ticket_id": "1",
+      "subject": "Merge parent",
+      "priority": "4"
+     }
+    }
+   },
+   "merge": true,
+   "E18": {
+    "child_getThread": "TicketThread 2 C",
+    "returned": "NoteThreadEntry",
+    "errors": [],
+    "row": [
+     {
+      "id": "4",
+      "pid": "0",
+      "thread_id": "2",
+      "type": "N",
+      "flags": "0",
+      "staff_id": "1",
+      "user_id": "0",
+      "created": "2026-12-23 16:32:30",
+      "updated": "2026-12-23 16:32:30",
+      "body": "Note on child [ref:x1]"
+     }
+    ],
+    "entries_through_child": [
+     4
+    ],
+    "entries_through_parent": [
+     1,
+     2,
+     3
+    ],
+    "ticket_rows_changed": [
+     false,
+     false
+    ]
+   },
+   "E20_subject_only": {
+    "status": 201,
+    "body": "149546",
+    "entries": [
+     {
+      "id": "5",
+      "pid": "0",
+      "thread_id": "3",
+      "type": "M",
+      "flags": "513",
+      "staff_id": "0",
+      "user_id": "2",
+      "created": "2026-12-23 16:32:32",
+      "updated": "2026-12-23 16:32:32",
+      "body": "Answer subject_only"
+     }
+    ],
+    "tickets": [
+     {
+      "ticket_id": "3",
+      "number": "149546",
+      "ticket_pid": null,
+      "status_id": "1"
+     }
+    ]
+   },
+   "E20_reply_headers": {
+    "status": 201,
+    "body": "834513",
+    "entries": [
+     {
+      "id": "6",
+      "pid": "0",
+      "thread_id": "1",
+      "type": "M",
+      "flags": "1568",
+      "staff_id": "0",
+      "user_id": "2",
+      "created": "2026-12-23 16:32:33",
+      "updated": "2026-12-23 16:32:33",
+      "body": "Answer reply_headers"
+     }
+    ],
+    "tickets": []
+   },
+   "E20_reply_headers_other_sender": {
+    "status": 201,
+    "body": "146980",
+    "entries": [
+     {
+      "id": "7",
+      "pid": "0",
+      "thread_id": "4",
+      "type": "M",
+      "flags": "513",
+      "staff_id": "0",
+      "user_id": "3",
+      "created": "2026-12-23 16:32:36",
+      "updated": "2026-12-23 16:32:36",
+      "body": "Answer reply_headers_other_sender"
+     }
+    ],
+    "tickets": [
+     {
+      "ticket_id": "4",
+      "number": "146980",
+      "ticket_pid": null,
+      "status_id": "1"
+     }
+    ]
+   },
+   "child_after": {
+    "ticket_id": "2",
+    "ticket_pid": "1",
+    "status_id": "3",
+    "dept_id": "1",
+    "staff_id": "1",
+    "flags": "1",
+    "isanswered": "1",
+    "isoverdue": "0",
+    "closed": "2026-12-23 16:32:30",
+    "created": "2026-12-23 16:32:23",
+    "updated": "2026-12-23 16:32:30",
+    "lastupdate": "2026-12-23 16:32:30",
+    "est_duedate": "2026-12-28 16:32:23"
+   },
+   "parent_after": {
+    "ticket_id": "1",
+    "ticket_pid": null,
+    "status_id": "1",
+    "dept_id": "1",
+    "staff_id": "0",
+    "flags": "17",
+    "isanswered": "0",
+    "isoverdue": "0",
+    "closed": null,
+    "created": "2026-12-23 16:32:23",
+    "updated": "2026-12-23 16:32:33",
+    "lastupdate": "2026-12-23 16:32:33",
+    "est_duedate": "2026-12-28 16:32:23"
+   },
+   "core_differences": [],
+   "E21": {
+    "text": "A “ B ” C „ D ‚ E ‘ F ’ G ‹ H › I – J — K … L » M",
+    "note": {
+     "body": "A “ B ” C „ D ‚ E ‘ F ’ G ‹ H › I – J — K … L » M",
+     "format": "text",
+     "exact": true
+    },
+    "reply": {
+     "body": "A “ B ” C „ D ‚ E ‘ F ’ G ‹ H › I – J — K … L » M",
+     "format": "text",
+     "exact": true
+    },
+    "mail_text_has_it_exactly": true,
+    "mail_html_has_it_exactly": true
+   }
+  },
+  "1.18.1": {
+   "setup": {
+    "parent": 1,
+    "child": 2,
+    "parent_thread": 1,
+    "child_thread": 2,
+    "parent_number": "320044",
+    "child_number": "113154",
+    "priority_field": {
+     "id": "22"
+    }
+   },
+   "reply_mail": [
+    "Re: Merge child [#113154]"
+   ],
+   "E19": {
+    "status": 201,
+    "body": "{\"value\":\"Emergency\",\"id\":\"22\",\"msg\":\"Priority Level updated successfully\"}",
+    "before": {
+     "row": {
+      "ticket_id": "1",
+      "ticket_pid": null,
+      "status_id": "1",
+      "dept_id": "1",
+      "staff_id": "0",
+      "flags": "0",
+      "isanswered": "0",
+      "isoverdue": "0",
+      "closed": null,
+      "created": "2026-12-23 16:34:02",
+      "updated": "2026-12-23 16:34:02",
+      "lastupdate": "2026-12-23 16:34:02",
+      "est_duedate": "2026-12-28 16:34:02"
+     },
+     "events": [
+      {
+       "id": "1",
+       "name": "created",
+       "data": null,
+       "staff_id": "0"
+      }
+     ],
+     "cdata": {
+      "ticket_id": "1",
+      "subject": "Merge parent",
+      "priority": "2"
+     }
+    },
+    "after": {
+     "row": {
+      "ticket_id": "1",
+      "ticket_pid": null,
+      "status_id": "1",
+      "dept_id": "1",
+      "staff_id": "0",
+      "flags": "0",
+      "isanswered": "0",
+      "isoverdue": "0",
+      "closed": null,
+      "created": "2026-12-23 16:34:02",
+      "updated": "2026-12-23 16:34:08",
+      "lastupdate": "2026-12-23 16:34:08",
+      "est_duedate": "2026-12-28 16:34:02"
+     },
+     "events": [
+      {
+       "id": "1",
+       "name": "created",
+       "data": null,
+       "staff_id": "0"
+      },
+      {
+       "id": "3",
+       "name": "edited",
+       "data": "{\"0\":[\"Normal\",2],\"1\":[\"Emergency\",4],\"fields\":{\"22\":[[\"Normal\",2],[\"Emergency\",4]]}}",
+       "staff_id": "1"
+      }
+     ],
+     "cdata": {
+      "ticket_id": "1",
+      "subject": "Merge parent",
+      "priority": "4"
+     }
+    }
+   },
+   "merge": true,
+   "E18": {
+    "child_getThread": "TicketThread 2 C",
+    "returned": "NoteThreadEntry",
+    "errors": [],
+    "row": [
+     {
+      "id": "4",
+      "pid": "0",
+      "thread_id": "2",
+      "type": "N",
+      "flags": "0",
+      "staff_id": "1",
+      "user_id": "0",
+      "created": "2026-12-23 16:34:10",
+      "updated": "0000-00-00 00:00:00",
+      "body": "Note on child [ref:x1]"
+     }
+    ],
+    "entries_through_child": [
+     4
+    ],
+    "entries_through_parent": [
+     1,
+     2,
+     3
+    ],
+    "ticket_rows_changed": [
+     false,
+     false
+    ]
+   },
+   "E20_subject_only": {
+    "status": 201,
+    "body": "497562",
+    "entries": [
+     {
+      "id": "5",
+      "pid": "0",
+      "thread_id": "3",
+      "type": "M",
+      "flags": "513",
+      "staff_id": "0",
+      "user_id": "2",
+      "created": "2026-12-23 16:34:12",
+      "updated": "0000-00-00 00:00:00",
+      "body": "Answer subject_only"
+     }
+    ],
+    "tickets": [
+     {
+      "ticket_id": "3",
+      "number": "497562",
+      "ticket_pid": null,
+      "status_id": "1"
+     }
+    ]
+   },
+   "E20_reply_headers": {
+    "status": 201,
+    "body": "113154",
+    "entries": [
+     {
+      "id": "6",
+      "pid": "0",
+      "thread_id": "1",
+      "type": "M",
+      "flags": "1568",
+      "staff_id": "0",
+      "user_id": "2",
+      "created": "2026-12-23 16:34:14",
+      "updated": "0000-00-00 00:00:00",
+      "body": "Answer reply_headers"
+     }
+    ],
+    "tickets": []
+   },
+   "E20_reply_headers_other_sender": {
+    "status": 201,
+    "body": "113154",
+    "entries": [
+     {
+      "id": "7",
+      "pid": "0",
+      "thread_id": "1",
+      "type": "M",
+      "flags": "1664",
+      "staff_id": "0",
+      "user_id": "0",
+      "created": "2026-12-23 16:34:17",
+      "updated": "0000-00-00 00:00:00",
+      "body": "Received From: Erika Beispiel &lt;stranger&gt;\n\nAnswer reply"
+     }
+    ],
+    "tickets": []
+   },
+   "child_after": {
+    "ticket_id": "2",
+    "ticket_pid": "1",
+    "status_id": "3",
+    "dept_id": "1",
+    "staff_id": "1",
+    "flags": "1",
+    "isanswered": "1",
+    "isoverdue": "0",
+    "closed": "2026-12-23 16:34:10",
+    "created": "2026-12-23 16:34:02",
+    "updated": "2026-12-23 16:34:10",
+    "lastupdate": "2026-12-23 16:34:10",
+    "est_duedate": "2026-12-28 16:34:02"
+   },
+   "parent_after": {
+    "ticket_id": "1",
+    "ticket_pid": null,
+    "status_id": "1",
+    "dept_id": "1",
+    "staff_id": "0",
+    "flags": "17",
+    "isanswered": "0",
+    "isoverdue": "0",
+    "closed": null,
+    "created": "2026-12-23 16:34:02",
+    "updated": "2026-12-23 16:34:17",
+    "lastupdate": "2026-12-23 16:34:17",
+    "est_duedate": "2026-12-28 16:34:02"
+   },
+   "core_differences": [],
+   "E21": {
+    "text": "A “ B ” C „ D ‚ E ‘ F ’ G ‹ H › I – J — K … L » M",
+    "note": {
+     "body": "A “ B ” C „ D ‚ E ‘ F ’ G ‹ H › I – J — K … L » M",
+     "format": "text",
+     "exact": true
+    },
+    "reply": {
+     "body": "A “ B ” C „ D ‚ E ‘ F ’ G ‹ H › I – J — K … L » M",
+     "format": "text",
+     "exact": true
+    },
+    "mail_text_has_it_exactly": true,
+    "mail_html_has_it_exactly": true
+   }
+  },
+  "1.16.6": {
+   "setup": {
+    "parent": 1,
+    "child": 2,
+    "parent_thread": 1,
+    "child_thread": 2,
+    "parent_number": "684396",
+    "child_number": "950422",
+    "priority_field": {
+     "id": "22"
+    }
+   },
+   "reply_mail": [
+    "Re: Merge child [#950422]"
+   ],
+   "E19": {
+    "status": 201,
+    "body": "{\"value\":\"Emergency\",\"id\":\"22\",\"msg\":\"Priority Level updated successfully\"}",
+    "before": {
+     "row": {
+      "ticket_id": "1",
+      "ticket_pid": null,
+      "status_id": "1",
+      "dept_id": "1",
+      "staff_id": "0",
+      "flags": "0",
+      "isanswered": "0",
+      "isoverdue": "0",
+      "closed": null,
+      "created": "2026-12-23 12:03:46",
+      "updated": "2026-12-23 12:03:47",
+      "lastupdate": "2026-12-23 12:03:47",
+      "est_duedate": "2026-12-28 12:03:46"
+     },
+     "events": [
+      {
+       "id": "1",
+       "name": "created",
+       "data": null,
+       "staff_id": "0"
+      }
+     ],
+     "cdata": {
+      "ticket_id": "1",
+      "subject": "Merge parent",
+      "priority": "2"
+     }
+    },
+    "after": {
+     "row": {
+      "ticket_id": "1",
+      "ticket_pid": null,
+      "status_id": "1",
+      "dept_id": "1",
+      "staff_id": "0",
+      "flags": "0",
+      "isanswered": "0",
+      "isoverdue": "0",
+      "closed": null,
+      "created": "2026-12-23 12:03:46",
+      "updated": "2026-12-23 12:04:11",
+      "lastupdate": "2026-12-23 12:04:11",
+      "est_duedate": "2026-12-28 12:03:46"
+     },
+     "events": [
+      {
+       "id": "1",
+       "name": "created",
+       "data": null,
+       "staff_id": "0"
+      },
+      {
+       "id": "3",
+       "name": "edited",
+       "data": "{\"0\":[\"Normal\",2],\"1\":[\"Emergency\",4],\"fields\":{\"22\":[[\"Normal\",2],[\"Emergency\",4]]}}",
+       "staff_id": "1"
+      }
+     ],
+     "cdata": {
+      "ticket_id": "1",
+      "subject": "Merge parent",
+      "priority": "4"
+     }
+    }
+   },
+   "merge": true,
+   "E18": {
+    "child_getThread": "TicketThread 2 C",
+    "returned": "NoteThreadEntry",
+    "errors": [],
+    "row": [
+     {
+      "id": "4",
+      "pid": "0",
+      "thread_id": "2",
+      "type": "N",
+      "flags": "0",
+      "staff_id": "1",
+      "user_id": "0",
+      "created": "2026-12-23 12:04:19",
+      "updated": "0000-00-00 00:00:00",
+      "body": "Note on child [ref:x1]"
+     }
+    ],
+    "entries_through_child": [
+     4
+    ],
+    "entries_through_parent": [
+     1,
+     2,
+     3
+    ],
+    "ticket_rows_changed": [
+     false,
+     false
+    ]
+   },
+   "E20_subject_only": {
+    "status": 201,
+    "body": "166515",
+    "entries": [
+     {
+      "id": "5",
+      "pid": "0",
+      "thread_id": "3",
+      "type": "M",
+      "flags": "513",
+      "staff_id": "0",
+      "user_id": "2",
+      "created": "2026-12-23 12:04:25",
+      "updated": "0000-00-00 00:00:00",
+      "body": "Answer subject_only"
+     }
+    ],
+    "tickets": [
+     {
+      "ticket_id": "3",
+      "number": "166515",
+      "ticket_pid": null,
+      "status_id": "1"
+     }
+    ]
+   },
+   "E20_reply_headers": {
+    "status": 201,
+    "body": "950422",
+    "entries": [
+     {
+      "id": "6",
+      "pid": "0",
+      "thread_id": "1",
+      "type": "M",
+      "flags": "1568",
+      "staff_id": "0",
+      "user_id": "2",
+      "created": "2026-12-23 12:04:32",
+      "updated": "0000-00-00 00:00:00",
+      "body": "Answer reply_headers"
+     }
+    ],
+    "tickets": []
+   },
+   "E20_reply_headers_other_sender": {
+    "status": 201,
+    "body": "950422",
+    "entries": [
+     {
+      "id": "7",
+      "pid": "0",
+      "thread_id": "1",
+      "type": "M",
+      "flags": "1568",
+      "staff_id": "0",
+      "user_id": "3",
+      "created": "2026-12-23 12:04:36",
+      "updated": "0000-00-00 00:00:00",
+      "body": "Received From: Erika Beispiel &lt;stranger&gt;\n\nAnswer reply"
+     }
+    ],
+    "tickets": []
+   },
+   "child_after": {
+    "ticket_id": "2",
+    "ticket_pid": "1",
+    "status_id": "3",
+    "dept_id": "1",
+    "staff_id": "1",
+    "flags": "1",
+    "isanswered": "1",
+    "isoverdue": "0",
+    "closed": "2026-12-23 12:04:16",
+    "created": "2026-12-23 12:03:47",
+    "updated": "2026-12-23 12:04:16",
+    "lastupdate": "2026-12-23 12:04:16",
+    "est_duedate": "2026-12-28 12:03:47"
+   },
+   "parent_after": {
+    "ticket_id": "1",
+    "ticket_pid": null,
+    "status_id": "1",
+    "dept_id": "1",
+    "staff_id": "0",
+    "flags": "17",
+    "isanswered": "0",
+    "isoverdue": "0",
+    "closed": null,
+    "created": "2026-12-23 12:03:46",
+    "updated": "2026-12-23 12:04:36",
+    "lastupdate": "2026-12-23 12:04:36",
+    "est_duedate": "2026-12-28 12:03:46"
+   },
+   "core_differences": [],
+   "E21": {
+    "text": "A “ B ” C „ D ‚ E ‘ F ’ G ‹ H › I – J — K … L » M",
+    "note": {
+     "body": "A “ B ” C „ D ‚ E ‘ F ’ G ‹ H › I – J — K … L » M",
+     "format": "text",
+     "exact": true
+    },
+    "reply": {
+     "body": "A “ B ” C „ D ‚ E ‘ F ’ G ‹ H › I – J — K … L » M",
+     "format": "text",
+     "exact": true
+    },
+    "mail_text_has_it_exactly": true,
+    "mail_html_has_it_exactly": true
+   }
+  }
+ }
+}

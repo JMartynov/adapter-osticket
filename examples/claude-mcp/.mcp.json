@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "support-agent-osticket": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "REPLACE_WITH_ABSOLUTE_PATH_TO/adapter-osticket",
+        "saf-mcp-server",
+        "--transport",
+        "stdio",
+        "--config",
+        "REPLACE_WITH_ABSOLUTE_PATH_TO/saf.yaml"
+      ],
+      "env": {
+        "OSTICKET_READING_KEY": "${OSTICKET_READING_KEY}"
+      }
+    }
+  }
+}

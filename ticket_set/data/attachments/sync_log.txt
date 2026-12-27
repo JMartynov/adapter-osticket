@@ -1,0 +1,10 @@
+08:14:02 INFO  file sync 7.3 started, folder "Team Projects"
+08:14:05 INFO  1204 files checked
+08:14:09 WARN  connection lost, trying again
+08:14:12 INFO  connected
+08:14:20 ERROR SYNC-206 path too long (271 characters, limit 260)
+08:14:20 INFO  skipped: .../Final version after the second review/Drawings for the customer and the printer/ground-floor.pdf
+08:14:21 ERROR SYNC-206 path too long (268 characters, limit 260)
+08:14:21 INFO  skipped: .../Final version after the second review/Drawings for the customer and the printer/first-floor.pdf
+08:15:47 WARN  battery below 20 percent
+08:15:50 INFO  finished with 2 errors

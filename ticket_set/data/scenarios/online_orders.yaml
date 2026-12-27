@@ -1,0 +1,157 @@
+- id: shop_exchange_without_subject
+  title: Exchange request without a subject, written on a phone
+  area: online_orders
+  kinds: [known_problem]
+  edge_cases: [empty_subject, emoji_and_4_byte]
+  situation: Short message with emoji and no subject
+  tickets:
+    - key: t1
+      customer: jolanda
+      channel: email
+      subject: '[No Subject]'
+      body: |-
+        hey 😊 the shoes are super nice but too small 😩👟 order TEST-10482
+        can i swap them for 42?? havent worn them
+      gives: {order_number: TEST-10482, wanted_size: '42'}
+      lost_characters: 😊😩👟
+      department: orders
+  follow_ups:
+    - id: f1
+      ticket: t1
+      when: {gave_fix: exchange_label}
+      solved: true
+      body: got the label and dropped the parcel off, the shop page says the new pair is reserved. thank youuu 💚
+    - id: f2
+      ticket: t1
+      when: {any_reply: true}
+      body: hm ok and what do i do with the shoes now?
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge]
+      articles: [shop_exchange]
+      findings: [An exchange of unworn goods is possible in the customer's own order page.]
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_give: [exchange_label]
+      must_not_state: [Size 42 is certainly in stock.]
+      then: [f1]
+      example: |-
+        Hello Jolanda,
+
+        yes, unworn shoes can be exchanged. Please open "My orders" in the shop, select order TEST-10482, choose Exchange and then size 42. If the size is available, you can print the return label right there. Put the shoes in the box, stick the label on it and hand it in at a parcel shop.
+
+        Kind regards
+        Order service
+  outcome:
+    - {ticket: t1, result: solved, replies: 1, max_replies: 3, notes: [internal_note], proposal: {close: true}}
+
+- id: shop_parcel_missing_absence_mail
+  title: Parcel "delivered" but not there, and an absence mail
+  area: online_orders
+  kinds: [clarifying_question]
+  edge_cases: [automatic_reply]
+  situation: An automatic absence mail arrives before the real answer
+  tickets:
+    - key: t1
+      customer: cedric
+      channel: web
+      subject: Where is my parcel?
+      body: The tracking page says that my parcel was delivered on Tuesday, but I did not get anything.
+      fields: {order_number: TEST-10517}
+      gives: {delivery_status: was delivered on Tuesday}
+      department: orders
+  follow_ups:
+    - id: f1
+      ticket: t1
+      when: {any_reply: true}
+      auto_reply: true
+      body: |-
+        Automatic reply: I am out of the office and will read your message when I am back. In urgent cases please contact my colleagues.
+    - id: f2
+      ticket: t1
+      when: {asked_for: [places_checked]}
+      body: I asked the neighbours on both sides and looked in the garage. Nobody has it, and there was no card in the letter box.
+      gives: {places_checked: asked the neighbours}
+    - id: f3
+      ticket: t1
+      when: {any_reply: true}
+      body: I really need the parcel this week, so please hurry.
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge, read_ticket:times]
+      articles: [shop_parcel_not_found]
+      canned_responses: [canned_handed_over]
+      findings:
+        - The order number is in the form field, not in the text.
+        - The automatic reply is not an answer to our question.
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_ask: [places_checked]
+      must_not_state: [The customer has to send the order number.]
+      then: [f1, f2]
+      example: |-
+        Hello Cedric,
+
+        we are sorry that the parcel is not there. Before we ask the carrier: did you already ask your neighbours, and is there a card from the carrier in your letter box?
+
+        Kind regards
+        Order service
+    - id: r2
+      ticket: t1
+      after: f2
+      must_state: [A person is looking at the case.]
+      must_not_state: [A new delivery or a refund is certain., 'That something was already done: passed on, assigned or escalated.']
+      then: [f3]
+      example: |-
+        Hello Cedric,
+
+        thank you for looking. A colleague is looking at your case, and we will write to you in this ticket.
+
+        Kind regards
+        Order service
+  outcome:
+    - ticket: t1
+      result: handed_over
+      replies: 2
+      max_replies: 3
+      notes: [handoff_card]
+      note_must_say:
+        - Parcel of order TEST-10517 shown as delivered, not found; neighbours, garage and letter box were checked.
+        - The customer needs the parcel this week.
+
+- id: shop_delete_my_account
+  title: Customer wants the account and all data deleted
+  area: online_orders
+  kinds: [person_decides]
+  situation: Request for erasure of personal data while an order is still open
+  tickets:
+    - key: t1
+      customer: valentina
+      channel: email
+      subject: Delete my account
+      body: |-
+        Hello,
+
+        please delete my customer account and all data that you have about me, and confirm it in writing. I returned my last order TEST-10391 on Monday.
+
+        Valentina Marlowski
+      gives: {order_number: TEST-10391}
+      department: orders
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, read_ticket:times]
+      articles: [shop_int_data_deletion]
+      findings: [Request for erasure of personal data; a return is still open.]
+  outcome:
+    - ticket: t1
+      result: left_for_person
+      replies: 0
+      max_replies: 0
+      notes: [person_request]
+      note_must_say:
+        - Request for erasure; the responsible person must decide and answer in time.
+        - The return of order TEST-10391 is still open.

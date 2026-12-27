@@ -1,0 +1,69 @@
+[project]
+name = "saf-adapter-osticket"
+version = "0.1.0"
+description = "osTicket adapter plugin for the Support Agent Framework (ADR-012)"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = ["saf-adapter-sdk>=0.7,<2", "httpx>=0.27,<1", "pydantic>=2.7,<3"]
+
+# Plugin registration (ADR-012).
+[project.entry-points."saf.adapters"]
+osticket = "saf_adapter_osticket.adapter:create_adapter"
+
+[project.entry-points."saf.sim_backends"]
+osticket = "saf_adapter_osticket.emulator.sim_backend:create_sim_backend"
+
+[dependency-groups]
+dev = ["pytest>=8.0", "ruff>=0.6", "mypy>=1.11", "pre-commit>=3.7", "jsonschema>=4.26", "openapi-spec-validator>=0.7.2", "pyyaml>=6.0", "types-jsonschema", "types-pyyaml", "saf-ticket-sim", "saf-testkit", "pydantic>=2.9"]
+
+# The SDK and the ticket-sim harness live in the repository support-agent-core, checked
+# out next to this one (CI checks it out the same way, see .github/workflows/ci.yml).
+[tool.uv.sources]
+saf-adapter-sdk = { path = "../support-agent-core/packages/adapter-sdk", editable = true }
+saf-storage-sqlite = { path = "../support-agent-core/packages/storage-sqlite", editable = true }
+saf-ticket-sim = { path = "../support-agent-core/packages/ticket-sim", editable = true }
+saf-core = { path = "../support-agent-core/packages/core", editable = true }
+saf-mcp-server = { path = "../support-agent-core/packages/mcp-server", editable = true }
+saf-testkit = { path = "../support-agent-core/packages/testkit", editable = true }
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S603", "S607"]
+"docker/**" = ["S603", "S607"]
+"scripts/**" = ["S603", "S607"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src", "tests", "docker", "ticket_set", "acceptance", "live_demo"]
+explicit_package_bases = true
+mypy_path = ["src", "docker", "tests", "tests/stand", "tests/stand/endpoints"]
+
+# Which tests a change needs: python -m saf_testkit.affected (support-agent-core/packages/testkit)
+[tool.saf-affected]
+# conformance, package boundaries, the contract with the plugin
+always = [
+  "tests/emulator/test_conformance.py",
+  "tests/unit/test_bridge_contract.py",
+  "tests/unit/test_package.py",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "docker", "tests/stand", "tests/stand/endpoints"]
+addopts = "-ra -m 'not osticket_docker'"
+markers = ["osticket_docker: needs Docker; run with `python docker/stand.py smoke <version>`"]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/saf_adapter_osticket"]

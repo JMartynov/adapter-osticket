@@ -1,0 +1,7 @@
+# Only the files the Dockerfile copies; above all, no generated passwords.
+*
+!php.ini
+!apache.conf
+!extract.php
+!check_core.sh
+!install.sh

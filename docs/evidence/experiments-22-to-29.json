@@ -1,0 +1,3834 @@
+{
+ "queries": {
+  "remark": "E-24 without \"plugin\" was measured with these queries on the database alone. They leave out internal notes, but of the access rule they contain only the departments. \"plugin: E-24\" is the finished endpoint with the whole access rule, measured by the client.",
+  "E-23 natural": "SELECT object_id FROM ost__search WHERE object_type='H' AND MATCH(title,content) AGAINST ('<text>' IN NATURAL LANGUAGE MODE)",
+  "E-23 all words as prefixes": "... AGAINST ('+<word>* +<word>*' IN BOOLEAN MODE)",
+  "E-23 words with signs as a phrase": "... AGAINST ('+\"<word-with-signs>\" +<word>*' IN BOOLEAN MODE)",
+  "E-23 plain search": "... WHERE object_type='H' AND content LIKE '%<text>%'",
+  "E-24 list by last message or reply": "SELECT t.ticket_id, GREATEST(t.created, COALESCE(h.lastmessage,0), COALESCE(h.lastresponse,0)) a FROM ost_ticket t JOIN ost_ticket_status s ON s.id=t.status_id JOIN ost_thread h ON h.object_id=t.ticket_id AND h.object_type='T' WHERE t.dept_id IN (1,2) ORDER BY a DESC, t.ticket_id DESC LIMIT 51",
+  "E-24 index": "SELECT t.ticket_id FROM ost_ticket t JOIN ost_ticket_status s ON s.id=t.status_id WHERE t.dept_id IN (1,2) AND t.ticket_id IN (SELECT h.object_id FROM ost__search x JOIN ost_thread_entry e ON e.id=x.object_id JOIN ost_thread h ON h.id=e.thread_id AND h.object_type='T' WHERE x.object_type='H' AND e.type IN ('M','R') AND MATCH(x.title,x.content) AGAINST ('+<word>*' IN BOOLEAN MODE)) ORDER BY t.lastupdate DESC, t.ticket_id DESC LIMIT 51",
+  "E-24 plain search": "SELECT t.ticket_id FROM ost_ticket t JOIN ost_ticket_status s ON s.id=t.status_id WHERE t.dept_id IN (1,2) AND t.ticket_id IN (SELECT h.object_id FROM ost_thread_entry e JOIN ost_thread h ON h.id=e.thread_id AND h.object_type='T' WHERE e.type IN ('M','R') AND e.body LIKE '%<word>%') ORDER BY t.lastupdate DESC, t.ticket_id DESC LIMIT 51",
+  "E-24 count per status": "SELECT t.status_id, COUNT(*) FROM ost_ticket t JOIN ost_ticket_status s ON s.id=t.status_id WHERE t.dept_id IN (1,2) GROUP BY t.status_id",
+  "E-24 time limit": "SET STATEMENT max_statement_time=0.01 FOR <query>",
+  "E-25 next page": "SELECT ticket_id, lastupdate FROM ost_ticket t WHERE (lastupdate,ticket_id) < ('<last time>',<last id>) ORDER BY lastupdate DESC, ticket_id DESC LIMIT 5",
+  "E-26 with the plugin": "POST /tickets/search {'limit': 50} and POST /tickets/search/counts {}; the account limited with UPDATE ost_staff SET assigned_only=1; team and referral as rows in ost_team_member and ost_thread_referral; closing through Ticket::setStatus as another member of staff",
+  "observation, first form of the search": "The first form of the plugin asked the index with t.ticket_id IN (SELECT ... UNION SELECT ...). On 1.18.1 with 20,001 tickets and 100,004 entries, three requests for the rare word took 5260, 5428 and 5352 ms and ended with SEARCH_TIMEOUT. Only this version was measured with that form.",
+  "time limit, worst case": "30,000 tickets with 150,000 entries, each with the words frequentone and frequenttwo. Requests: POST /tickets/search and /tickets/search/counts with the text named; the plugin's own limit is 5 s. 'database alone': the plugin's index query as SET STATEMENT max_statement_time=<limit> FOR SELECT COUNT(*) ..., with +frequentone* +frequenttwo* or the phrase \"frequentone-frequenttwo\"; its times include the start of the client program in the container."
+ },
+ "1.16.6": {
+  "osticket": "1.16.6",
+  "database": "10.11.20-MariaDB-ubu2204",
+  "index_table": [
+   [
+    "InnoDB",
+    "utf8mb3_general_ci"
+   ]
+  ],
+  "variables": [
+   [
+    "ft_min_word_len",
+    "4"
+   ],
+   [
+    "innodb_ft_enable_stopword",
+    "ON"
+   ],
+   [
+    "innodb_ft_min_token_size",
+    "3"
+   ],
+   [
+    "max_statement_time",
+    "0.000000"
+   ]
+  ],
+  "E-22 index right after the event": {
+   "ticket": [
+    [
+     "838252 Alpha subject",
+     "Alpha subject\\nNo"
+    ]
+   ],
+   "first message": [
+    [
+     "Alpha subject",
+     "proxyfehler beim Verbinden"
+    ]
+   ],
+   "customer message": [
+    [
+     "",
+     "customermessage zebra &lt;b&gt;&amp;lt;tag&amp;gt;&lt;/b&gt;"
+    ]
+   ],
+   "reply before editing": [
+    [
+     "",
+     "staffreply yak"
+    ]
+   ],
+   "edited reply": [
+    [
+     "",
+     "editedreply lynx"
+    ]
+   ],
+   "internal note": [
+    [
+     "AI agent",
+     "internalnote walrus\\n[ref:AIB1-w16-note]"
+    ]
+   ]
+  },
+  "E-23 natural / all words as prefixes / LIKE": {
+   "connection": [
+    [
+     "plain"
+    ],
+    [
+     "plain"
+    ],
+    [
+     "code",
+     "plain"
+    ]
+   ],
+   "connect": [
+    [],
+    [
+     "plain"
+    ],
+    [
+     "code",
+     "plain"
+    ]
+   ],
+   "CONNECTION": [
+    [
+     "plain"
+    ],
+    [
+     "plain"
+    ],
+    [
+     "code",
+     "plain"
+    ]
+   ],
+   "nnect": [
+    [],
+    [],
+    [
+     "code",
+     "plain"
+    ]
+   ],
+   "E11000": [
+    [
+     "code"
+    ],
+    [
+     "code"
+    ],
+    [
+     "code"
+    ]
+   ],
+   "e110": [
+    [],
+    [
+     "code"
+    ],
+    [
+     "code"
+    ]
+   ],
+   "ERR_CONNECTION_RESET": [
+    [
+     "code"
+    ],
+    [
+     "code"
+    ],
+    [
+     "code"
+    ]
+   ],
+   "proxy-error": [
+    [
+     "code",
+     "hyphen",
+     "plain"
+    ],
+    [
+     "plain"
+    ],
+    [
+     "hyphen"
+    ]
+   ],
+   "read-only": [
+    [
+     "hyphen"
+    ],
+    [],
+    [
+     "hyphen"
+    ]
+   ],
+   "2026.1.3": [
+    [
+     "version"
+    ],
+    [
+     "version"
+    ],
+    [
+     "version"
+    ]
+   ],
+   "27017": [
+    [
+     "version"
+    ],
+    [
+     "version"
+    ],
+    [
+     "version"
+    ]
+   ],
+   "someone@example.test": [
+    [
+     "mail"
+    ],
+    "ERROR CH(title,content) AGAINST ('+someone@example.test*' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected '@', expecting $end\n",
+    [
+     "mail"
+    ]
+   ],
+   "Größe": [
+    [
+     "umlaut"
+    ],
+    [
+     "umlaut"
+    ],
+    [
+     "umlaut"
+    ]
+   ],
+   "groesse": [
+    [],
+    [],
+    []
+   ],
+   "grosse": [
+    [],
+    [],
+    []
+   ],
+   "übersicht": [
+    [
+     "umlaut"
+    ],
+    [
+     "umlaut"
+    ],
+    [
+     "umlaut"
+    ]
+   ],
+   "ошибка": [
+    [
+     "cyrillic"
+    ],
+    [
+     "cyrillic"
+    ],
+    [
+     "cyrillic"
+    ]
+   ],
+   "连接": [
+    [],
+    [],
+    [
+     "chinese"
+    ]
+   ],
+   "无法连接数据库": [
+    [
+     "chinese"
+    ],
+    [
+     "chinese"
+    ],
+    [
+     "chinese"
+    ]
+   ],
+   "db": [
+    [],
+    [],
+    [
+     "short"
+    ]
+   ],
+   "this": [
+    [],
+    [],
+    [
+     "stop"
+    ]
+   ],
+   "the": [
+    [],
+    [],
+    [
+     "stop"
+    ]
+   ],
+   "connection the": [
+    [
+     "plain"
+    ],
+    [],
+    []
+   ],
+   "refused missingword": [
+    [
+     "plain"
+    ],
+    [],
+    []
+   ]
+  },
+  "E-23 raw operators in boolean mode": {
+   "+": "ERROR _type='H' AND object_id >= 6 AND MATCH(title,content) AGAINST ('+' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected $end\n",
+   "\"": [],
+   "a@@b": "ERROR ct_id >= 6 AND MATCH(title,content) AGAINST ('a@@b' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected '@', expecting $end\n",
+   "((": "ERROR type='H' AND object_id >= 6 AND MATCH(title,content) AGAINST ('((' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected $end\n",
+   "*": "ERROR title,content) AGAINST ('*' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected $end, expecting FTS_TERM or FTS_NUMB or '*'\n",
+   "+-connection": "ERROR AND object_id >= 6 AND MATCH(title,content) AGAINST ('+-connection' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected '-'\n",
+   "proxy @5": "ERROR d >= 6 AND MATCH(title,content) AGAINST ('proxy @5' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected '@', expecting $end\n"
+  },
+  "E-23 every word required, words with signs as a phrase": {
+   "read-only": [
+    "hyphen"
+   ],
+   "proxy-error": [
+    "hyphen"
+   ],
+   "2026.1.3": [
+    "version"
+   ],
+   "1.3": [],
+   "someone@example.test": [
+    "mail"
+   ],
+   "ERR_CONNECTION_RESET": [
+    "code"
+   ],
+   "E11000": [
+    "code"
+   ],
+   "connect refused": [
+    "plain"
+   ],
+   "refused missingword": [],
+   "connection (the)": [],
+   "@@ x": [],
+   "+-*": [],
+   "((": [],
+   "~a": [],
+   "key_%": [],
+   "it's": [],
+   "a\\": [],
+   "无法连接数据库": [
+    "chinese"
+   ],
+   "Größe": [
+    "umlaut"
+   ]
+  },
+  "E-28 index of a ticket with a form field": [
+   [
+    "703562 Fourth",
+    "Fourth\\nNo"
+   ]
+  ],
+  "E-29 last message and last reply of the thread": {
+   "after creation, 2 days ago": [
+    "2026-12-23 20:20:32",
+    "NULL"
+   ],
+   "note by the bot": {
+    "lastmessage": false,
+    "lastresponse": false
+   },
+   "assign": {
+    "lastmessage": false,
+    "lastresponse": false
+   },
+   "reply by staff": {
+    "lastmessage": false,
+    "lastresponse": true
+   },
+   "message by the customer": {
+    "lastmessage": true,
+    "lastresponse": false
+   },
+   "close": {
+    "lastmessage": false,
+    "lastresponse": false
+   },
+   "reopen": {
+    "lastmessage": false,
+    "lastresponse": false
+   }
+  },
+  "E-26 assigned tickets only": {
+   "remark": "First run, before the search existed. The status was changed directly in the database, so osTicket's own closing did not run and referred nobody.",
+   "all rights": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "limited, one open assigned": [
+    3
+   ],
+   "the same ticket closed": [],
+   "assigned ticket": 3
+  },
+  "E-27 what changes the time of the last change": {
+   "customer message": {
+    "lastupdate": true,
+    "updated": true
+   },
+   "reply": {
+    "lastupdate": false,
+    "updated": true
+   },
+   "note": {
+    "lastupdate": false,
+    "updated": false
+   },
+   "assign": {
+    "lastupdate": false,
+    "updated": true
+   },
+   "close": {
+    "lastupdate": true,
+    "updated": true
+   },
+   "reopen": {
+    "lastupdate": true,
+    "updated": true
+   },
+   "read by the bridge": {
+    "lastupdate": false,
+    "updated": false
+   }
+  },
+  "E-24 rows": [
+   "20004",
+   "100026"
+  ],
+  "E-24 seconds to fill": 40.7,
+  "E-24 size of the index table in MB": "32",
+  "E-24 cost": {
+   "list, newest change first": {
+    "ms": [
+     187,
+     87,
+     162
+    ],
+    "rows": 51
+   },
+   "list, open and unassigned": {
+    "ms": [
+     12,
+     12,
+     7
+    ],
+    "rows": 51
+   },
+   "list, second page by position": {
+    "ms": [
+     107,
+     111,
+     93
+    ],
+    "rows": 51
+   },
+   "list by newest entry or event, exact": {
+    "ms": [
+     2504,
+     1135,
+     1259
+    ],
+    "rows": 51
+   },
+   "the same, open tickets only": {
+    "ms": [
+     460,
+     226,
+     263
+    ],
+    "rows": 51
+   },
+   "list by last message or reply of the thread": {
+    "ms": [
+     229,
+     218,
+     205
+    ],
+    "rows": 51
+   },
+   "index: rare phrase": {
+    "ms": [
+     44,
+     31,
+     25
+    ],
+    "rows": 6
+   },
+   "count per status": {
+    "ms": [
+     88,
+     104,
+     84
+    ],
+    "rows": 2
+   },
+   "index: rare word": {
+    "ms": [
+     2,
+     2,
+     2
+    ],
+    "rows": 20
+   },
+   "index: word in a third of all entries": {
+    "ms": [
+     876,
+     757,
+     912
+    ],
+    "rows": 51
+   },
+   "index: two words": {
+    "ms": [
+     1473,
+     773,
+     851
+    ],
+    "rows": 51
+   },
+   "index: count for the frequent word": {
+    "ms": [
+     742,
+     979,
+     949
+    ],
+    "rows": 2
+   },
+   "plain LIKE: rare word": {
+    "ms": [
+     1047,
+     1418,
+     1045
+    ],
+    "rows": 20
+   },
+   "plain LIKE: frequent word": {
+    "ms": [
+     1226,
+     1015,
+     1250
+    ],
+    "rows": 51
+   },
+   "plain LIKE: nothing found": {
+    "ms": [
+     1312,
+     1253,
+     1457
+    ],
+    "rows": 0
+   }
+  },
+  "E-24 time limit": "Docker reported an error:\nERROR 1969 (70100) at line 1: Query execution was interrupted (max_statement_time exceeded)\n",
+  "E-25 change between two pages": {
+   "newest first, changed one not read yet": {
+    "changed ticket was on page": 2,
+    "times listed": 0,
+    "others missing or double": []
+   },
+   "newest first, changed one already read": {
+    "changed ticket was on page": 1,
+    "times listed": 1,
+    "others missing or double": []
+   },
+   "oldest first, changed one already read": {
+    "changed ticket was on page": 1,
+    "times listed": 2,
+    "others missing or double": []
+   },
+   "oldest first, changed one not read yet": {
+    "changed ticket was on page": 2,
+    "times listed": 1,
+    "others missing or double": []
+   }
+  },
+  "E-23 tool-3x (repeated)": {
+   "natural": [
+    "hyphen"
+   ],
+   "as a phrase": [
+    "hyphen"
+   ],
+   "part of the text": [
+    "hyphen"
+   ]
+  },
+  "E-28 text field (repeated)": {
+   "index of the ticket": [
+    [
+     "373008 Cannot connect",
+     "Cannot connect\\nNo\\nuniquefieldword"
+    ]
+   ],
+   "rows of the index with this word": [
+    [
+     "T",
+     "1"
+    ]
+   ],
+   "tickets the bridge finds": 0
+  },
+  "plugin: E-24 short texts": {
+   "tickets and entries": [
+    "20001",
+    "100004"
+   ],
+   "mean length of a text": "246",
+   "index table in MB": "34",
+   "cost": {
+    "health, for comparison": 26,
+    "list": {
+     "ms": [
+      269,
+      292,
+      293
+     ],
+     "result": 20
+    },
+    "second page": {
+     "ms": [
+      296,
+      245,
+      254
+     ],
+     "result": 20
+    },
+    "list, open and unassigned": {
+     "ms": [
+      113,
+      110,
+      88
+     ],
+     "result": 20
+    },
+    "numbers per status": {
+     "ms": [
+      190,
+      198,
+      178
+     ],
+     "result": 15001
+    },
+    "search, rare word": {
+     "ms": [
+      261,
+      178,
+      187
+     ],
+     "result": 20
+    },
+    "search, word in a third of all entries": {
+     "ms": [
+      1246,
+      832,
+      883
+     ],
+     "result": 20
+    },
+    "search, two words": {
+     "ms": [
+      891,
+      1017,
+      683
+     ],
+     "result": 20
+    },
+    "search, nothing found": {
+     "ms": [
+      171,
+      115,
+      147
+     ],
+     "result": 0
+    },
+    "numbers for the frequent word": {
+     "ms": [
+      683,
+      995,
+      1015
+     ],
+     "result": 15001
+    }
+   }
+  },
+  "plugin: E-24 limit inside the index search": "NT(*) FROM ost__search x WHERE MATCH(x.title,x.content) AGAINST ('+connection*' IN BOOLEAN MODE)\n--------------\n\nERROR 188 (HY000) at line 1: Unknown error 188\n",
+  "plugin: E-24 and 5,000 long texts": {
+   "tickets and entries": [
+    "21001",
+    "105004"
+   ],
+   "mean length of a text": "1215",
+   "index table in MB": "191",
+   "cost": {
+    "health, for comparison": 28,
+    "list": {
+     "ms": [
+      230,
+      343,
+      268
+     ],
+     "result": 20
+    },
+    "second page": {
+     "ms": [
+      276,
+      216,
+      289
+     ],
+     "result": 20
+    },
+    "list, open and unassigned": {
+     "ms": [
+      105,
+      79,
+      105
+     ],
+     "result": 20
+    },
+    "numbers per status": {
+     "ms": [
+      277,
+      327,
+      261
+     ],
+     "result": 15751
+    },
+    "search, rare word": {
+     "ms": [
+      281,
+      216,
+      186
+     ],
+     "result": 20
+    },
+    "search, word in a third of all entries": {
+     "ms": [
+      2950,
+      3104,
+      3018
+     ],
+     "result": 20
+    },
+    "search, two words": {
+     "ms": [
+      2325,
+      1903,
+      1874
+     ],
+     "result": 20
+    },
+    "search, nothing found": {
+     "ms": [
+      110,
+      215,
+      172
+     ],
+     "result": 0
+    },
+    "numbers for the frequent word": {
+     "ms": [
+      1541,
+      2200,
+      1992
+     ],
+     "result": 15751
+    }
+   },
+   "length of a long text": "20612"
+  },
+  "E-26 with the plugin": {
+   "all rights": {
+    "list": [
+     "closed by somebody else",
+     "closed in the database",
+     "nobody",
+     "own",
+     "referred",
+     "team"
+    ],
+    "other tickets in the list": 0,
+    "total of the counts": 6
+   },
+   "stored value of auto_refer_closed after installation": [
+    [
+     "1"
+    ]
+   ],
+   "limited to assigned tickets": {
+    "list": [
+     "closed by somebody else",
+     "own",
+     "referred",
+     "team"
+    ],
+    "other tickets in the list": 0,
+    "total of the counts": 4
+   },
+   "after closing in osTicket, setting as installed": {
+    "list": [
+     "closed by somebody else",
+     "own",
+     "referred",
+     "team"
+    ],
+    "other tickets in the list": 0,
+    "total of the counts": 4
+   },
+   "the same ticket open again, without referral": {
+    "list": [
+     "closed by somebody else",
+     "own",
+     "referred",
+     "team"
+    ],
+    "other tickets in the list": 0,
+    "total of the counts": 4
+   },
+   "after closing in osTicket, setting off": {
+    "list": [
+     "own",
+     "referred",
+     "team"
+    ],
+    "other tickets in the list": 0,
+    "total of the counts": 3
+   }
+  },
+  "plugin: time limit, worst case": {
+   "data": {
+    "tickets and entries": [
+     "30000",
+     "150000"
+    ],
+    "mean length of a text": "188",
+    "index table in MB": "41"
+   },
+   "every message contains": "frequentone frequenttwo",
+   "frequentone": {
+    "/tickets/search": [
+     {
+      "ms": 2965,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 3255,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 2489,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     }
+    ],
+    "/tickets/search/counts": [
+     {
+      "ms": 3516,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 3975,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 3044,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     }
+    ]
+   },
+   "frequentone frequenttwo": {
+    "/tickets/search": [
+     {
+      "ms": 3971,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 3542,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 2382,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     }
+    ],
+    "/tickets/search/counts": [
+     {
+      "ms": 2642,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 3013,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 3216,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     }
+    ]
+   },
+   "frequentone-frequenttwo": {
+    "/tickets/search": [
+     {
+      "ms": 2675,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 3101,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 2618,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     }
+    ],
+    "/tickets/search/counts": [
+     {
+      "ms": 2330,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 2666,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 2646,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     }
+    ]
+   },
+   "frequentone frequenttwo server license update": {
+    "/tickets/search": [
+     {
+      "ms": 1631,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 1891,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 2557,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     }
+    ],
+    "/tickets/search/counts": [
+     {
+      "ms": 1901,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 1727,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 1591,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     }
+    ]
+   },
+   "database alone, two words": {
+    "limit 0.3 s": [
+     {
+      "ms": 1324,
+      "end": "stopped"
+     },
+     {
+      "ms": 1325,
+      "end": "stopped"
+     },
+     {
+      "ms": 1609,
+      "end": "stopped"
+     }
+    ],
+    "limit 1 s": [
+     {
+      "ms": 2560,
+      "end": "stopped"
+     },
+     {
+      "ms": 2344,
+      "end": "stopped"
+     },
+     {
+      "ms": 2276,
+      "end": "stopped"
+     }
+    ],
+    "limit 2 s": [
+     {
+      "ms": 3172,
+      "end": "stopped"
+     },
+     {
+      "ms": 3207,
+      "end": "stopped"
+     },
+     {
+      "ms": 3293,
+      "end": "stopped"
+     }
+    ],
+    "limit 60 s": [
+     {
+      "ms": 3542,
+      "end": "finished"
+     },
+     {
+      "ms": 3788,
+      "end": "finished"
+     },
+     {
+      "ms": 4259,
+      "end": "finished"
+     }
+    ]
+   },
+   "database alone, as a phrase (not used any more)": {
+    "limit 0.3 s": {
+     "ms": 19377,
+     "end": "stopped"
+    },
+    "limit 60 s": {
+     "ms": 25653,
+     "end": "finished"
+    }
+   }
+  }
+ },
+ "1.17.9": {
+  "osticket": "1.17.9",
+  "database": "11.4.14-MariaDB-ubu2404",
+  "index_table": [
+   [
+    "InnoDB",
+    "utf8mb3_general_ci"
+   ]
+  ],
+  "variables": [
+   [
+    "ft_min_word_len",
+    "4"
+   ],
+   [
+    "innodb_ft_enable_stopword",
+    "ON"
+   ],
+   [
+    "innodb_ft_min_token_size",
+    "3"
+   ],
+   [
+    "max_statement_time",
+    "0.000000"
+   ]
+  ],
+  "E-22 index right after the event": {
+   "ticket": [
+    [
+     "731291 Alpha subject",
+     "Alpha subject\\nNo"
+    ]
+   ],
+   "first message": [
+    [
+     "Alpha subject",
+     "proxyfehler beim Verbinden"
+    ]
+   ],
+   "customer message": [
+    [
+     "",
+     "customermessage zebra &lt;b&gt;&amp;lt;tag&amp;gt;&lt;/b&gt;"
+    ]
+   ],
+   "reply before editing": [
+    [
+     "",
+     "staffreply yak"
+    ]
+   ],
+   "edited reply": [
+    [
+     "",
+     "editedreply lynx"
+    ]
+   ],
+   "internal note": [
+    [
+     "AI agent",
+     "internalnote walrus\\n[ref:AIB1-w16-note]"
+    ]
+   ]
+  },
+  "E-23 natural / all words as prefixes / LIKE": {
+   "connection": [
+    [
+     "plain"
+    ],
+    [
+     "plain"
+    ],
+    [
+     "code",
+     "plain"
+    ]
+   ],
+   "connect": [
+    [],
+    [
+     "plain"
+    ],
+    [
+     "code",
+     "plain"
+    ]
+   ],
+   "CONNECTION": [
+    [
+     "plain"
+    ],
+    [
+     "plain"
+    ],
+    [
+     "code",
+     "plain"
+    ]
+   ],
+   "nnect": [
+    [],
+    [],
+    [
+     "code",
+     "plain"
+    ]
+   ],
+   "E11000": [
+    [
+     "code"
+    ],
+    [
+     "code"
+    ],
+    [
+     "code"
+    ]
+   ],
+   "e110": [
+    [],
+    [
+     "code"
+    ],
+    [
+     "code"
+    ]
+   ],
+   "ERR_CONNECTION_RESET": [
+    [
+     "code"
+    ],
+    [
+     "code"
+    ],
+    [
+     "code"
+    ]
+   ],
+   "proxy-error": [
+    [
+     "code",
+     "hyphen",
+     "plain"
+    ],
+    [
+     "plain"
+    ],
+    [
+     "hyphen"
+    ]
+   ],
+   "read-only": [
+    [
+     "hyphen"
+    ],
+    [],
+    [
+     "hyphen"
+    ]
+   ],
+   "2026.1.3": [
+    [
+     "version"
+    ],
+    [
+     "version"
+    ],
+    [
+     "version"
+    ]
+   ],
+   "27017": [
+    [
+     "version"
+    ],
+    [
+     "version"
+    ],
+    [
+     "version"
+    ]
+   ],
+   "someone@example.test": [
+    [
+     "mail"
+    ],
+    "ERROR CH(title,content) AGAINST ('+someone@example.test*' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected '@', expecting $end\n",
+    [
+     "mail"
+    ]
+   ],
+   "Größe": [
+    [
+     "umlaut"
+    ],
+    [
+     "umlaut"
+    ],
+    [
+     "umlaut"
+    ]
+   ],
+   "groesse": [
+    [],
+    [],
+    []
+   ],
+   "grosse": [
+    [],
+    [],
+    []
+   ],
+   "übersicht": [
+    [
+     "umlaut"
+    ],
+    [
+     "umlaut"
+    ],
+    [
+     "umlaut"
+    ]
+   ],
+   "ошибка": [
+    [
+     "cyrillic"
+    ],
+    [
+     "cyrillic"
+    ],
+    [
+     "cyrillic"
+    ]
+   ],
+   "连接": [
+    [],
+    [],
+    [
+     "chinese"
+    ]
+   ],
+   "无法连接数据库": [
+    [
+     "chinese"
+    ],
+    [
+     "chinese"
+    ],
+    [
+     "chinese"
+    ]
+   ],
+   "db": [
+    [],
+    [],
+    [
+     "short"
+    ]
+   ],
+   "this": [
+    [],
+    [],
+    [
+     "stop"
+    ]
+   ],
+   "the": [
+    [],
+    [],
+    [
+     "stop"
+    ]
+   ],
+   "connection the": [
+    [
+     "plain"
+    ],
+    [],
+    []
+   ],
+   "refused missingword": [
+    [
+     "plain"
+    ],
+    [],
+    []
+   ]
+  },
+  "E-23 raw operators in boolean mode": {
+   "+": "ERROR _type='H' AND object_id >= 6 AND MATCH(title,content) AGAINST ('+' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected $end\n",
+   "\"": [],
+   "a@@b": "ERROR ct_id >= 6 AND MATCH(title,content) AGAINST ('a@@b' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected '@', expecting $end\n",
+   "((": "ERROR type='H' AND object_id >= 6 AND MATCH(title,content) AGAINST ('((' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected $end\n",
+   "*": "ERROR title,content) AGAINST ('*' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected $end, expecting FTS_TERM or FTS_NUMB or '*'\n",
+   "+-connection": "ERROR AND object_id >= 6 AND MATCH(title,content) AGAINST ('+-connection' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected '-'\n",
+   "proxy @5": "ERROR d >= 6 AND MATCH(title,content) AGAINST ('proxy @5' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected '@', expecting $end\n"
+  },
+  "E-23 every word required, words with signs as a phrase": {
+   "read-only": [
+    "hyphen"
+   ],
+   "proxy-error": [
+    "hyphen"
+   ],
+   "2026.1.3": [
+    "version"
+   ],
+   "1.3": [],
+   "someone@example.test": [
+    "mail"
+   ],
+   "ERR_CONNECTION_RESET": [
+    "code"
+   ],
+   "E11000": [
+    "code"
+   ],
+   "connect refused": [
+    "plain"
+   ],
+   "refused missingword": [],
+   "connection (the)": [],
+   "@@ x": [],
+   "+-*": [],
+   "((": [],
+   "~a": [],
+   "key_%": [],
+   "it's": [],
+   "a\\": [],
+   "无法连接数据库": [
+    "chinese"
+   ],
+   "Größe": [
+    "umlaut"
+   ]
+  },
+  "E-28 index of a ticket with a form field": [
+   [
+    "966093 Fourth",
+    "Fourth\\nNo"
+   ]
+  ],
+  "E-29 last message and last reply of the thread": {
+   "after creation, 2 days ago": [
+    "2026-12-23 19:56:00",
+    "NULL"
+   ],
+   "note by the bot": {
+    "lastmessage": false,
+    "lastresponse": false
+   },
+   "assign": {
+    "lastmessage": false,
+    "lastresponse": false
+   },
+   "reply by staff": {
+    "lastmessage": false,
+    "lastresponse": true
+   },
+   "message by the customer": {
+    "lastmessage": true,
+    "lastresponse": false
+   },
+   "close": {
+    "lastmessage": false,
+    "lastresponse": false
+   },
+   "reopen": {
+    "lastmessage": false,
+    "lastresponse": false
+   }
+  },
+  "E-26 assigned tickets only": {
+   "remark": "First run, before the search existed. The status was changed directly in the database, so osTicket's own closing did not run and referred nobody.",
+   "all rights": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "limited, one open assigned": [
+    3
+   ],
+   "the same ticket closed": [],
+   "assigned ticket": 3
+  },
+  "E-27 what changes the time of the last change": {
+   "customer message": {
+    "lastupdate": true,
+    "updated": true
+   },
+   "reply": {
+    "lastupdate": false,
+    "updated": true
+   },
+   "note": {
+    "lastupdate": false,
+    "updated": false
+   },
+   "assign": {
+    "lastupdate": false,
+    "updated": true
+   },
+   "close": {
+    "lastupdate": true,
+    "updated": true
+   },
+   "reopen": {
+    "lastupdate": true,
+    "updated": true
+   },
+   "read by the bridge": {
+    "lastupdate": false,
+    "updated": false
+   }
+  },
+  "E-24 rows": [
+   "20004",
+   "100026"
+  ],
+  "E-24 seconds to fill": 47.4,
+  "E-24 size of the index table in MB": "32",
+  "E-24 cost": {
+   "list, newest change first": {
+    "ms": [
+     204,
+     69,
+     154
+    ],
+    "rows": 51
+   },
+   "list, open and unassigned": {
+    "ms": [
+     39,
+     23,
+     19
+    ],
+    "rows": 51
+   },
+   "list, second page by position": {
+    "ms": [
+     121,
+     101,
+     199
+    ],
+    "rows": 51
+   },
+   "list by newest entry or event, exact": {
+    "ms": [
+     2679,
+     3328,
+     1887
+    ],
+    "rows": 51
+   },
+   "the same, open tickets only": {
+    "ms": [
+     549,
+     481,
+     475
+    ],
+    "rows": 51
+   },
+   "list by last message or reply of the thread": {
+    "ms": [
+     306,
+     317,
+     271
+    ],
+    "rows": 51
+   },
+   "index: rare phrase": {
+    "ms": [
+     69,
+     37,
+     38
+    ],
+    "rows": 6
+   },
+   "count per status": {
+    "ms": [
+     63,
+     117,
+     120
+    ],
+    "rows": 2
+   },
+   "index: rare word": {
+    "ms": [
+     3,
+     2,
+     3
+    ],
+    "rows": 20
+   },
+   "index: word in a third of all entries": {
+    "ms": [
+     1029,
+     800,
+     766
+    ],
+    "rows": 51
+   },
+   "index: two words": {
+    "ms": [
+     781,
+     796,
+     977
+    ],
+    "rows": 51
+   },
+   "index: count for the frequent word": {
+    "ms": [
+     884,
+     872,
+     857
+    ],
+    "rows": 2
+   },
+   "plain LIKE: rare word": {
+    "ms": [
+     1103,
+     1560,
+     1272
+    ],
+    "rows": 20
+   },
+   "plain LIKE: frequent word": {
+    "ms": [
+     1242,
+     1130,
+     1093
+    ],
+    "rows": 51
+   },
+   "plain LIKE: nothing found": {
+    "ms": [
+     1072,
+     1490,
+     1848
+    ],
+    "rows": 0
+   }
+  },
+  "E-24 time limit": "Docker reported an error:\nERROR 1969 (70100) at line 1: Query execution was interrupted (max_statement_time exceeded)\n",
+  "E-25 change between two pages": {
+   "newest first, changed one not read yet": {
+    "changed ticket was on page": 2,
+    "times listed": 0,
+    "others missing or double": []
+   },
+   "newest first, changed one already read": {
+    "changed ticket was on page": 1,
+    "times listed": 1,
+    "others missing or double": []
+   },
+   "oldest first, changed one already read": {
+    "changed ticket was on page": 1,
+    "times listed": 2,
+    "others missing or double": []
+   },
+   "oldest first, changed one not read yet": {
+    "changed ticket was on page": 2,
+    "times listed": 1,
+    "others missing or double": []
+   }
+  },
+  "E-23 tool-3x (repeated)": {
+   "natural": [
+    "hyphen"
+   ],
+   "as a phrase": [
+    "hyphen"
+   ],
+   "part of the text": [
+    "hyphen"
+   ]
+  },
+  "E-28 text field (repeated)": {
+   "index of the ticket": [
+    [
+     "855948 Cannot connect",
+     "Cannot connect\\nNo\\nuniquefieldword"
+    ]
+   ],
+   "rows of the index with this word": [
+    [
+     "T",
+     "1"
+    ]
+   ],
+   "tickets the bridge finds": 0
+  },
+  "plugin: E-24 short texts": {
+   "tickets and entries": [
+    "20001",
+    "100004"
+   ],
+   "mean length of a text": "246",
+   "index table in MB": "34",
+   "cost": {
+    "health, for comparison": 62,
+    "list": {
+     "ms": [
+      284,
+      329,
+      265
+     ],
+     "result": 20
+    },
+    "second page": {
+     "ms": [
+      248,
+      275,
+      483
+     ],
+     "result": 20
+    },
+    "list, open and unassigned": {
+     "ms": [
+      336,
+      158,
+      228
+     ],
+     "result": 20
+    },
+    "numbers per status": {
+     "ms": [
+      205,
+      227,
+      307
+     ],
+     "result": 15001
+    },
+    "search, rare word": {
+     "ms": [
+      219,
+      207,
+      158
+     ],
+     "result": 20
+    },
+    "search, word in a third of all entries": {
+     "ms": [
+      1367,
+      1121,
+      999
+     ],
+     "result": 20
+    },
+    "search, two words": {
+     "ms": [
+      1138,
+      1450,
+      1179
+     ],
+     "result": 20
+    },
+    "search, nothing found": {
+     "ms": [
+      247,
+      108,
+      124
+     ],
+     "result": 0
+    },
+    "numbers for the frequent word": {
+     "ms": [
+      887,
+      790,
+      784
+     ],
+     "result": 15001
+    }
+   }
+  },
+  "plugin: E-24 limit inside the index search": "NT(*) FROM ost__search x WHERE MATCH(x.title,x.content) AGAINST ('+connection*' IN BOOLEAN MODE)\n--------------\n\nERROR 188 (HY000) at line 1: Unknown error 188\n",
+  "plugin: E-24 and 5,000 long texts": {
+   "tickets and entries": [
+    "21001",
+    "105004"
+   ],
+   "mean length of a text": "1216",
+   "index table in MB": "192",
+   "cost": {
+    "health, for comparison": 56,
+    "list": {
+     "ms": [
+      316,
+      353,
+      388
+     ],
+     "result": 20
+    },
+    "second page": {
+     "ms": [
+      353,
+      422,
+      339
+     ],
+     "result": 20
+    },
+    "list, open and unassigned": {
+     "ms": [
+      230,
+      216,
+      195
+     ],
+     "result": 20
+    },
+    "numbers per status": {
+     "ms": [
+      199,
+      374,
+      338
+     ],
+     "result": 15751
+    },
+    "search, rare word": {
+     "ms": [
+      274,
+      147,
+      149
+     ],
+     "result": 20
+    },
+    "search, word in a third of all entries": {
+     "ms": [
+      3403,
+      3464,
+      3495
+     ],
+     "result": 20
+    },
+    "search, two words": {
+     "ms": [
+      2987,
+      2672,
+      2230
+     ],
+     "result": 20
+    },
+    "search, nothing found": {
+     "ms": [
+      119,
+      199,
+      135
+     ],
+     "result": 0
+    },
+    "numbers for the frequent word": {
+     "ms": [
+      1960,
+      2321,
+      2375
+     ],
+     "result": 15751
+    }
+   },
+   "length of a long text": "20621"
+  },
+  "E-26 with the plugin": {
+   "all rights": {
+    "list": [
+     "closed by somebody else",
+     "closed in the database",
+     "nobody",
+     "own",
+     "referred",
+     "team"
+    ],
+    "other tickets in the list": 0,
+    "total of the counts": 6
+   },
+   "stored value of auto_refer_closed after installation": [
+    [
+     "1"
+    ]
+   ],
+   "limited to assigned tickets": {
+    "list": [
+     "closed by somebody else",
+     "own",
+     "referred",
+     "team"
+    ],
+    "other tickets in the list": 0,
+    "total of the counts": 4
+   },
+   "after closing in osTicket, setting as installed": {
+    "list": [
+     "closed by somebody else",
+     "own",
+     "referred",
+     "team"
+    ],
+    "other tickets in the list": 0,
+    "total of the counts": 4
+   },
+   "the same ticket open again, without referral": {
+    "list": [
+     "closed by somebody else",
+     "own",
+     "referred",
+     "team"
+    ],
+    "other tickets in the list": 0,
+    "total of the counts": 4
+   },
+   "after closing in osTicket, setting off": {
+    "list": [
+     "own",
+     "referred",
+     "team"
+    ],
+    "other tickets in the list": 0,
+    "total of the counts": 3
+   }
+  }
+ },
+ "1.18.1": {
+  "osticket": "1.18.1",
+  "database": "10.11.20-MariaDB-ubu2204",
+  "index_table": [
+   [
+    "InnoDB",
+    "utf8mb3_general_ci"
+   ]
+  ],
+  "variables": [
+   [
+    "ft_min_word_len",
+    "4"
+   ],
+   [
+    "innodb_ft_enable_stopword",
+    "ON"
+   ],
+   [
+    "innodb_ft_min_token_size",
+    "3"
+   ],
+   [
+    "max_statement_time",
+    "0.000000"
+   ]
+  ],
+  "E-22 index right after the event": {
+   "ticket": [
+    [
+     "269199 Alpha subject",
+     "Alpha subject\\nNo"
+    ]
+   ],
+   "first message": [
+    [
+     "Alpha subject",
+     "proxyfehler beim Verbinden"
+    ]
+   ],
+   "customer message": [
+    [
+     "",
+     "customermessage zebra &lt;b&gt;&amp;lt;tag&amp;gt;&lt;/b&gt;"
+    ]
+   ],
+   "reply before editing": [
+    [
+     "",
+     "staffreply yak"
+    ]
+   ],
+   "edited reply": [
+    [
+     "",
+     "editedreply lynx"
+    ]
+   ],
+   "internal note": [
+    [
+     "AI agent",
+     "internalnote walrus\\n[ref:AIB1-w16-note]"
+    ]
+   ]
+  },
+  "E-23 natural / all words as prefixes / LIKE": {
+   "connection": [
+    [
+     "plain"
+    ],
+    [
+     "plain"
+    ],
+    [
+     "code",
+     "plain"
+    ]
+   ],
+   "connect": [
+    [],
+    [
+     "plain"
+    ],
+    [
+     "code",
+     "plain"
+    ]
+   ],
+   "CONNECTION": [
+    [
+     "plain"
+    ],
+    [
+     "plain"
+    ],
+    [
+     "code",
+     "plain"
+    ]
+   ],
+   "nnect": [
+    [],
+    [],
+    [
+     "code",
+     "plain"
+    ]
+   ],
+   "E11000": [
+    [
+     "code"
+    ],
+    [
+     "code"
+    ],
+    [
+     "code"
+    ]
+   ],
+   "e110": [
+    [],
+    [
+     "code"
+    ],
+    [
+     "code"
+    ]
+   ],
+   "ERR_CONNECTION_RESET": [
+    [
+     "code"
+    ],
+    [
+     "code"
+    ],
+    [
+     "code"
+    ]
+   ],
+   "proxy-error": [
+    [
+     "code",
+     "hyphen",
+     "plain"
+    ],
+    [
+     "plain"
+    ],
+    [
+     "hyphen"
+    ]
+   ],
+   "read-only": [
+    [
+     "hyphen"
+    ],
+    [],
+    [
+     "hyphen"
+    ]
+   ],
+   "2026.1.3": [
+    [
+     "version"
+    ],
+    [
+     "version"
+    ],
+    [
+     "version"
+    ]
+   ],
+   "27017": [
+    [
+     "version"
+    ],
+    [
+     "version"
+    ],
+    [
+     "version"
+    ]
+   ],
+   "someone@example.test": [
+    [
+     "mail"
+    ],
+    "ERROR CH(title,content) AGAINST ('+someone@example.test*' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected '@', expecting $end\n",
+    [
+     "mail"
+    ]
+   ],
+   "Größe": [
+    [
+     "umlaut"
+    ],
+    [
+     "umlaut"
+    ],
+    [
+     "umlaut"
+    ]
+   ],
+   "groesse": [
+    [],
+    [],
+    []
+   ],
+   "grosse": [
+    [],
+    [],
+    []
+   ],
+   "übersicht": [
+    [
+     "umlaut"
+    ],
+    [
+     "umlaut"
+    ],
+    [
+     "umlaut"
+    ]
+   ],
+   "ошибка": [
+    [
+     "cyrillic"
+    ],
+    [
+     "cyrillic"
+    ],
+    [
+     "cyrillic"
+    ]
+   ],
+   "连接": [
+    [],
+    [],
+    [
+     "chinese"
+    ]
+   ],
+   "无法连接数据库": [
+    [
+     "chinese"
+    ],
+    [
+     "chinese"
+    ],
+    [
+     "chinese"
+    ]
+   ],
+   "db": [
+    [],
+    [],
+    [
+     "short"
+    ]
+   ],
+   "this": [
+    [],
+    [],
+    [
+     "stop"
+    ]
+   ],
+   "the": [
+    [],
+    [],
+    [
+     "stop"
+    ]
+   ],
+   "connection the": [
+    [
+     "plain"
+    ],
+    [],
+    []
+   ],
+   "refused missingword": [
+    [
+     "plain"
+    ],
+    [],
+    []
+   ]
+  },
+  "E-23 raw operators in boolean mode": {
+   "+": "ERROR _type='H' AND object_id >= 6 AND MATCH(title,content) AGAINST ('+' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected $end\n",
+   "\"": [],
+   "a@@b": "ERROR ct_id >= 6 AND MATCH(title,content) AGAINST ('a@@b' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected '@', expecting $end\n",
+   "((": "ERROR type='H' AND object_id >= 6 AND MATCH(title,content) AGAINST ('((' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected $end\n",
+   "*": "ERROR title,content) AGAINST ('*' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected $end, expecting FTS_TERM or FTS_NUMB or '*'\n",
+   "+-connection": "ERROR AND object_id >= 6 AND MATCH(title,content) AGAINST ('+-connection' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected '-'\n",
+   "proxy @5": "ERROR d >= 6 AND MATCH(title,content) AGAINST ('proxy @5' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected '@', expecting $end\n"
+  },
+  "E-23 every word required, words with signs as a phrase": {
+   "read-only": [
+    "hyphen"
+   ],
+   "proxy-error": [
+    "hyphen"
+   ],
+   "2026.1.3": [
+    "version"
+   ],
+   "1.3": [],
+   "someone@example.test": [
+    "mail"
+   ],
+   "ERR_CONNECTION_RESET": [
+    "code"
+   ],
+   "E11000": [
+    "code"
+   ],
+   "connect refused": [
+    "plain"
+   ],
+   "refused missingword": [],
+   "connection (the)": [],
+   "@@ x": [],
+   "+-*": [],
+   "((": [],
+   "~a": [],
+   "key_%": [],
+   "it's": [],
+   "a\\": [],
+   "无法连接数据库": [
+    "chinese"
+   ],
+   "Größe": [
+    "umlaut"
+   ]
+  },
+  "E-28 index of a ticket with a form field": [
+   [
+    "569351 Fourth",
+    "Fourth\\nNo"
+   ]
+  ],
+  "E-29 last message and last reply of the thread": {
+   "after creation, 2 days ago": [
+    "2026-12-23 20:06:08",
+    "NULL"
+   ],
+   "note by the bot": {
+    "lastmessage": false,
+    "lastresponse": false
+   },
+   "assign": {
+    "lastmessage": false,
+    "lastresponse": false
+   },
+   "reply by staff": {
+    "lastmessage": false,
+    "lastresponse": true
+   },
+   "message by the customer": {
+    "lastmessage": true,
+    "lastresponse": false
+   },
+   "close": {
+    "lastmessage": false,
+    "lastresponse": false
+   },
+   "reopen": {
+    "lastmessage": false,
+    "lastresponse": false
+   }
+  },
+  "E-26 assigned tickets only": {
+   "remark": "First run, before the search existed. The status was changed directly in the database, so osTicket's own closing did not run and referred nobody.",
+   "all rights": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "limited, one open assigned": [
+    3
+   ],
+   "the same ticket closed": [],
+   "assigned ticket": 3
+  },
+  "E-27 what changes the time of the last change": {
+   "customer message": {
+    "lastupdate": true,
+    "updated": true
+   },
+   "reply": {
+    "lastupdate": false,
+    "updated": true
+   },
+   "note": {
+    "lastupdate": false,
+    "updated": false
+   },
+   "assign": {
+    "lastupdate": false,
+    "updated": true
+   },
+   "close": {
+    "lastupdate": true,
+    "updated": true
+   },
+   "reopen": {
+    "lastupdate": true,
+    "updated": true
+   },
+   "read by the bridge": {
+    "lastupdate": false,
+    "updated": false
+   }
+  },
+  "E-24 rows": [
+   "20004",
+   "100026"
+  ],
+  "E-24 seconds to fill": 26.6,
+  "E-24 size of the index table in MB": "32",
+  "E-24 cost": {
+   "list, newest change first": {
+    "ms": [
+     93,
+     48,
+     66
+    ],
+    "rows": 51
+   },
+   "list, open and unassigned": {
+    "ms": [
+     13,
+     14,
+     8
+    ],
+    "rows": 51
+   },
+   "list, second page by position": {
+    "ms": [
+     74,
+     97,
+     67
+    ],
+    "rows": 51
+   },
+   "list by newest entry or event, exact": {
+    "ms": [
+     1578,
+     1181,
+     934
+    ],
+    "rows": 51
+   },
+   "the same, open tickets only": {
+    "ms": [
+     350,
+     408,
+     234
+    ],
+    "rows": 51
+   },
+   "list by last message or reply of the thread": {
+    "ms": [
+     236,
+     241,
+     315
+    ],
+    "rows": 51
+   },
+   "index: rare phrase": {
+    "ms": [
+     38,
+     28,
+     27
+    ],
+    "rows": 6
+   },
+   "count per status": {
+    "ms": [
+     80,
+     97,
+     86
+    ],
+    "rows": 2
+   },
+   "index: rare word": {
+    "ms": [
+     2,
+     2,
+     2
+    ],
+    "rows": 20
+   },
+   "index: word in a third of all entries": {
+    "ms": [
+     794,
+     422,
+     533
+    ],
+    "rows": 51
+   },
+   "index: two words": {
+    "ms": [
+     476,
+     539,
+     533
+    ],
+    "rows": 51
+   },
+   "index: count for the frequent word": {
+    "ms": [
+     619,
+     474,
+     723
+    ],
+    "rows": 2
+   },
+   "plain LIKE: rare word": {
+    "ms": [
+     985,
+     757,
+     877
+    ],
+    "rows": 20
+   },
+   "plain LIKE: frequent word": {
+    "ms": [
+     853,
+     999,
+     1155
+    ],
+    "rows": 51
+   },
+   "plain LIKE: nothing found": {
+    "ms": [
+     910,
+     1284,
+     963
+    ],
+    "rows": 0
+   }
+  },
+  "E-24 time limit": "Docker reported an error:\nERROR 1969 (70100) at line 1: Query execution was interrupted (max_statement_time exceeded)\n",
+  "E-25 change between two pages": {
+   "newest first, changed one not read yet": {
+    "changed ticket was on page": 2,
+    "times listed": 0,
+    "others missing or double": []
+   },
+   "newest first, changed one already read": {
+    "changed ticket was on page": 1,
+    "times listed": 1,
+    "others missing or double": []
+   },
+   "oldest first, changed one already read": {
+    "changed ticket was on page": 1,
+    "times listed": 2,
+    "others missing or double": []
+   },
+   "oldest first, changed one not read yet": {
+    "changed ticket was on page": 2,
+    "times listed": 1,
+    "others missing or double": []
+   }
+  },
+  "E-23 tool-3x (repeated)": {
+   "natural": [
+    "hyphen"
+   ],
+   "as a phrase": [
+    "hyphen"
+   ],
+   "part of the text": [
+    "hyphen"
+   ]
+  },
+  "E-28 text field (repeated)": {
+   "index of the ticket": [
+    [
+     "726456 Cannot connect",
+     "Cannot connect\\nNo\\nuniquefieldword"
+    ]
+   ],
+   "rows of the index with this word": [
+    [
+     "T",
+     "1"
+    ]
+   ],
+   "tickets the bridge finds": 0
+  },
+  "plugin: E-24 short texts": {
+   "tickets and entries": [
+    "20001",
+    "100004"
+   ],
+   "mean length of a text": "246",
+   "index table in MB": "34",
+   "cost": {
+    "health, for comparison": 73,
+    "list": {
+     "ms": [
+      482,
+      585,
+      463
+     ],
+     "result": 20
+    },
+    "second page": {
+     "ms": [
+      434,
+      367,
+      363
+     ],
+     "result": 20
+    },
+    "list, open and unassigned": {
+     "ms": [
+      118,
+      121,
+      114
+     ],
+     "result": 20
+    },
+    "numbers per status": {
+     "ms": [
+      264,
+      312,
+      213
+     ],
+     "result": 15001
+    },
+    "search, rare word": {
+     "ms": [
+      267,
+      460,
+      192
+     ],
+     "result": 20
+    },
+    "search, word in a third of all entries": {
+     "ms": [
+      1612,
+      1320,
+      1582
+     ],
+     "result": 20
+    },
+    "search, two words": {
+     "ms": [
+      1432,
+      1345,
+      1241
+     ],
+     "result": 20
+    },
+    "search, nothing found": {
+     "ms": [
+      292,
+      135,
+      112
+     ],
+     "result": 0
+    },
+    "numbers for the frequent word": {
+     "ms": [
+      988,
+      1227,
+      1057
+     ],
+     "result": 15001
+    }
+   }
+  },
+  "plugin: E-24 limit inside the index search": "NT(*) FROM ost__search x WHERE MATCH(x.title,x.content) AGAINST ('+connection*' IN BOOLEAN MODE)\n--------------\n\nERROR 188 (HY000) at line 1: Unknown error 188\n",
+  "plugin: E-24 and 5,000 long texts": {
+   "tickets and entries": [
+    "21001",
+    "105004"
+   ],
+   "mean length of a text": "1216",
+   "index table in MB": "191",
+   "cost": {
+    "health, for comparison": 36,
+    "list": {
+     "ms": [
+      368,
+      352,
+      415
+     ],
+     "result": 20
+    },
+    "second page": {
+     "ms": [
+      422,
+      445,
+      496
+     ],
+     "result": 20
+    },
+    "list, open and unassigned": {
+     "ms": [
+      170,
+      167,
+      94
+     ],
+     "result": 20
+    },
+    "numbers per status": {
+     "ms": [
+      202,
+      233,
+      190
+     ],
+     "result": 15751
+    },
+    "search, rare word": {
+     "ms": [
+      227,
+      187,
+      149
+     ],
+     "result": 20
+    },
+    "search, word in a third of all entries": {
+     "ms": [
+      3294,
+      4035,
+      3764
+     ],
+     "result": 20
+    },
+    "search, two words": {
+     "ms": [
+      2128,
+      1700,
+      1923
+     ],
+     "result": 20
+    },
+    "search, nothing found": {
+     "ms": [
+      208,
+      245,
+      154
+     ],
+     "result": 0
+    },
+    "numbers for the frequent word": {
+     "ms": [
+      2319,
+      2766,
+      4891
+     ],
+     "result": 15751
+    }
+   },
+   "length of a long text": "20621"
+  },
+  "E-26 with the plugin": {
+   "all rights": {
+    "list": [
+     "closed by somebody else",
+     "closed in the database",
+     "nobody",
+     "own",
+     "referred",
+     "team"
+    ],
+    "other tickets in the list": 0,
+    "total of the counts": 6
+   },
+   "stored value of auto_refer_closed after installation": [
+    [
+     "1"
+    ]
+   ],
+   "limited to assigned tickets": {
+    "list": [
+     "closed by somebody else",
+     "own",
+     "referred",
+     "team"
+    ],
+    "other tickets in the list": 0,
+    "total of the counts": 4
+   },
+   "after closing in osTicket, setting as installed": {
+    "list": [
+     "closed by somebody else",
+     "own",
+     "referred",
+     "team"
+    ],
+    "other tickets in the list": 0,
+    "total of the counts": 4
+   },
+   "the same ticket open again, without referral": {
+    "list": [
+     "closed by somebody else",
+     "own",
+     "referred",
+     "team"
+    ],
+    "other tickets in the list": 0,
+    "total of the counts": 4
+   },
+   "after closing in osTicket, setting off": {
+    "list": [
+     "own",
+     "referred",
+     "team"
+    ],
+    "other tickets in the list": 0,
+    "total of the counts": 3
+   }
+  }
+ },
+ "1.18.5": {
+  "osticket": "1.18.5",
+  "database": "11.8.10-MariaDB-ubu2404",
+  "index_table": [
+   [
+    "InnoDB",
+    "utf8mb3_uca1400_ai_ci"
+   ]
+  ],
+  "variables": [
+   [
+    "ft_min_word_len",
+    "4"
+   ],
+   [
+    "innodb_ft_enable_stopword",
+    "ON"
+   ],
+   [
+    "innodb_ft_min_token_size",
+    "3"
+   ],
+   [
+    "max_statement_time",
+    "0.000000"
+   ]
+  ],
+  "E-22 index right after the event": {
+   "ticket": [
+    [
+     "210896 Alpha subject",
+     "Alpha subject\\nNo"
+    ]
+   ],
+   "first message": [
+    [
+     "Alpha subject",
+     "proxyfehler beim Verbinden"
+    ]
+   ],
+   "customer message": [
+    [
+     "",
+     "customermessage zebra &lt;b&gt;&amp;lt;tag&amp;gt;&lt;/b&gt;"
+    ]
+   ],
+   "reply before editing": [
+    [
+     "",
+     "staffreply yak"
+    ]
+   ],
+   "edited reply": [
+    [
+     "",
+     "editedreply lynx"
+    ]
+   ],
+   "internal note": [
+    [
+     "AI agent",
+     "internalnote walrus\\n[ref:AIB1-w16-note]"
+    ]
+   ]
+  },
+  "E-23 natural / all words as prefixes / LIKE": {
+   "connection": [
+    [
+     "plain"
+    ],
+    [
+     "plain"
+    ],
+    [
+     "code",
+     "plain"
+    ]
+   ],
+   "connect": [
+    [],
+    [
+     "plain"
+    ],
+    [
+     "code",
+     "plain"
+    ]
+   ],
+   "CONNECTION": [
+    [
+     "plain"
+    ],
+    [
+     "plain"
+    ],
+    [
+     "code",
+     "plain"
+    ]
+   ],
+   "nnect": [
+    [],
+    [],
+    [
+     "code",
+     "plain"
+    ]
+   ],
+   "E11000": [
+    [
+     "code"
+    ],
+    [
+     "code"
+    ],
+    [
+     "code"
+    ]
+   ],
+   "e110": [
+    [],
+    [
+     "code"
+    ],
+    [
+     "code"
+    ]
+   ],
+   "ERR_CONNECTION_RESET": [
+    [
+     "code"
+    ],
+    [
+     "code"
+    ],
+    [
+     "code"
+    ]
+   ],
+   "proxy-error": [
+    [
+     "code",
+     "hyphen",
+     "plain"
+    ],
+    [
+     "plain"
+    ],
+    [
+     "hyphen"
+    ]
+   ],
+   "read-only": [
+    [
+     "hyphen"
+    ],
+    [],
+    [
+     "hyphen"
+    ]
+   ],
+   "2026.1.3": [
+    [
+     "version"
+    ],
+    [
+     "version"
+    ],
+    [
+     "version"
+    ]
+   ],
+   "27017": [
+    [
+     "version"
+    ],
+    [
+     "version"
+    ],
+    [
+     "version"
+    ]
+   ],
+   "someone@example.test": [
+    [
+     "mail"
+    ],
+    "ERROR CH(title,content) AGAINST ('+someone@example.test*' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected '@', expecting $end\n",
+    [
+     "mail"
+    ]
+   ],
+   "Größe": [
+    [
+     "umlaut"
+    ],
+    [
+     "umlaut"
+    ],
+    [
+     "umlaut"
+    ]
+   ],
+   "groesse": [
+    [],
+    [],
+    []
+   ],
+   "grosse": [
+    [],
+    [],
+    []
+   ],
+   "übersicht": [
+    [
+     "umlaut"
+    ],
+    [
+     "umlaut"
+    ],
+    [
+     "umlaut"
+    ]
+   ],
+   "ошибка": [
+    [
+     "cyrillic"
+    ],
+    [
+     "cyrillic"
+    ],
+    [
+     "cyrillic"
+    ]
+   ],
+   "连接": [
+    [],
+    [],
+    [
+     "chinese"
+    ]
+   ],
+   "无法连接数据库": [
+    [
+     "chinese"
+    ],
+    [
+     "chinese"
+    ],
+    [
+     "chinese"
+    ]
+   ],
+   "db": [
+    [],
+    [],
+    [
+     "short"
+    ]
+   ],
+   "this": [
+    [],
+    [],
+    [
+     "stop"
+    ]
+   ],
+   "the": [
+    [],
+    [],
+    [
+     "stop"
+    ]
+   ],
+   "connection the": [
+    [
+     "plain"
+    ],
+    [],
+    []
+   ],
+   "refused missingword": [
+    [
+     "plain"
+    ],
+    [],
+    []
+   ]
+  },
+  "E-23 raw operators in boolean mode": {
+   "+": "ERROR _type='H' AND object_id >= 6 AND MATCH(title,content) AGAINST ('+' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected $end\n",
+   "\"": [],
+   "a@@b": "ERROR ct_id >= 6 AND MATCH(title,content) AGAINST ('a@@b' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected '@', expecting $end\n",
+   "((": "ERROR type='H' AND object_id >= 6 AND MATCH(title,content) AGAINST ('((' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected $end\n",
+   "*": "ERROR title,content) AGAINST ('*' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected $end, expecting FTS_TERM or FTS_NUMB or '*'\n",
+   "+-connection": "ERROR AND object_id >= 6 AND MATCH(title,content) AGAINST ('+-connection' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected '-'\n",
+   "proxy @5": "ERROR d >= 6 AND MATCH(title,content) AGAINST ('proxy @5' IN BOOLEAN MODE)\n--------------\n\nERROR 1064 (42000) at line 1: syntax error, unexpected '@', expecting $end\n"
+  },
+  "E-23 every word required, words with signs as a phrase": {
+   "read-only": [
+    "hyphen"
+   ],
+   "proxy-error": [
+    "hyphen"
+   ],
+   "2026.1.3": [
+    "version"
+   ],
+   "1.3": [],
+   "someone@example.test": [
+    "mail"
+   ],
+   "ERR_CONNECTION_RESET": [
+    "code"
+   ],
+   "E11000": [
+    "code"
+   ],
+   "connect refused": [
+    "plain"
+   ],
+   "refused missingword": [],
+   "connection (the)": [],
+   "@@ x": [],
+   "+-*": [],
+   "((": [],
+   "~a": [],
+   "key_%": [],
+   "it's": [],
+   "a\\": [],
+   "无法连接数据库": [
+    "chinese"
+   ],
+   "Größe": [
+    "umlaut"
+   ]
+  },
+  "E-28 index of a ticket with a form field": [
+   [
+    "261034 Fourth",
+    "Fourth\\nNo"
+   ]
+  ],
+  "E-29 last message and last reply of the thread": {
+   "after creation, 2 days ago": [
+    "2026-12-23 20:12:35",
+    "NULL"
+   ],
+   "note by the bot": {
+    "lastmessage": false,
+    "lastresponse": false
+   },
+   "assign": {
+    "lastmessage": false,
+    "lastresponse": false
+   },
+   "reply by staff": {
+    "lastmessage": false,
+    "lastresponse": true
+   },
+   "message by the customer": {
+    "lastmessage": true,
+    "lastresponse": false
+   },
+   "close": {
+    "lastmessage": false,
+    "lastresponse": false
+   },
+   "reopen": {
+    "lastmessage": false,
+    "lastresponse": false
+   }
+  },
+  "E-26 assigned tickets only": {
+   "remark": "First run, before the search existed. The status was changed directly in the database, so osTicket's own closing did not run and referred nobody.",
+   "all rights": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "limited, one open assigned": [
+    3
+   ],
+   "the same ticket closed": [],
+   "assigned ticket": 3
+  },
+  "E-27 what changes the time of the last change": {
+   "customer message": {
+    "lastupdate": true,
+    "updated": true
+   },
+   "reply": {
+    "lastupdate": false,
+    "updated": true
+   },
+   "note": {
+    "lastupdate": false,
+    "updated": false
+   },
+   "assign": {
+    "lastupdate": false,
+    "updated": true
+   },
+   "close": {
+    "lastupdate": true,
+    "updated": true
+   },
+   "reopen": {
+    "lastupdate": true,
+    "updated": true
+   },
+   "read by the bridge": {
+    "lastupdate": false,
+    "updated": false
+   }
+  },
+  "E-24 rows": [
+   "20004",
+   "100026"
+  ],
+  "E-24 seconds to fill": 38.0,
+  "E-24 size of the index table in MB": "32",
+  "E-24 cost": {
+   "list, newest change first": {
+    "ms": [
+     90,
+     51,
+     139
+    ],
+    "rows": 51
+   },
+   "list, open and unassigned": {
+    "ms": [
+     14,
+     14,
+     24
+    ],
+    "rows": 51
+   },
+   "list, second page by position": {
+    "ms": [
+     116,
+     170,
+     189
+    ],
+    "rows": 51
+   },
+   "list by newest entry or event, exact": {
+    "ms": [
+     1210,
+     1406,
+     1342
+    ],
+    "rows": 51
+   },
+   "the same, open tickets only": {
+    "ms": [
+     411,
+     349,
+     328
+    ],
+    "rows": 51
+   },
+   "list by last message or reply of the thread": {
+    "ms": [
+     227,
+     410,
+     223
+    ],
+    "rows": 51
+   },
+   "index: rare phrase": {
+    "ms": [
+     38,
+     26,
+     32
+    ],
+    "rows": 6
+   },
+   "count per status": {
+    "ms": [
+     88,
+     74,
+     36
+    ],
+    "rows": 2
+   },
+   "index: rare word": {
+    "ms": [
+     3,
+     2,
+     2
+    ],
+    "rows": 20
+   },
+   "index: word in a third of all entries": {
+    "ms": [
+     720,
+     563,
+     622
+    ],
+    "rows": 51
+   },
+   "index: two words": {
+    "ms": [
+     562,
+     514,
+     680
+    ],
+    "rows": 51
+   },
+   "index: count for the frequent word": {
+    "ms": [
+     311,
+     377,
+     403
+    ],
+    "rows": 2
+   },
+   "plain LIKE: rare word": {
+    "ms": [
+     1289,
+     706,
+     768
+    ],
+    "rows": 20
+   },
+   "plain LIKE: frequent word": {
+    "ms": [
+     1072,
+     1237,
+     1263
+    ],
+    "rows": 51
+   },
+   "plain LIKE: nothing found": {
+    "ms": [
+     1117,
+     940,
+     1619
+    ],
+    "rows": 0
+   }
+  },
+  "E-24 time limit": "Docker reported an error:\nERROR 1969 (70100) at line 1: Query execution was interrupted (max_statement_time exceeded)\n",
+  "E-25 change between two pages": {
+   "newest first, changed one not read yet": {
+    "changed ticket was on page": 2,
+    "times listed": 0,
+    "others missing or double": []
+   },
+   "newest first, changed one already read": {
+    "changed ticket was on page": 1,
+    "times listed": 1,
+    "others missing or double": []
+   },
+   "oldest first, changed one already read": {
+    "changed ticket was on page": 1,
+    "times listed": 2,
+    "others missing or double": []
+   },
+   "oldest first, changed one not read yet": {
+    "changed ticket was on page": 2,
+    "times listed": 1,
+    "others missing or double": []
+   }
+  },
+  "E-23 tool-3x (repeated)": {
+   "natural": [
+    "hyphen"
+   ],
+   "as a phrase": [
+    "hyphen"
+   ],
+   "part of the text": [
+    "hyphen"
+   ]
+  },
+  "E-28 text field (repeated)": {
+   "index of the ticket": [
+    [
+     "988995 Cannot connect",
+     "Cannot connect\\nNo\\nuniquefieldword"
+    ]
+   ],
+   "rows of the index with this word": [
+    [
+     "T",
+     "1"
+    ]
+   ],
+   "tickets the bridge finds": 0
+  },
+  "plugin: E-24 short texts": {
+   "tickets and entries": [
+    "20001",
+    "100004"
+   ],
+   "mean length of a text": "246",
+   "index table in MB": "34",
+   "cost": {
+    "health, for comparison": 54,
+    "list": {
+     "ms": [
+      431,
+      412,
+      603
+     ],
+     "result": 20
+    },
+    "second page": {
+     "ms": [
+      1121,
+      422,
+      803
+     ],
+     "result": 20
+    },
+    "list, open and unassigned": {
+     "ms": [
+      345,
+      348,
+      355
+     ],
+     "result": 20
+    },
+    "numbers per status": {
+     "ms": [
+      315,
+      207,
+      230
+     ],
+     "result": 15001
+    },
+    "search, rare word": {
+     "ms": [
+      203,
+      161,
+      254
+     ],
+     "result": 20
+    },
+    "search, word in a third of all entries": {
+     "ms": [
+      1875,
+      1136,
+      875
+     ],
+     "result": 20
+    },
+    "search, two words": {
+     "ms": [
+      1121,
+      1256,
+      1404
+     ],
+     "result": 20
+    },
+    "search, nothing found": {
+     "ms": [
+      169,
+      116,
+      121
+     ],
+     "result": 0
+    },
+    "numbers for the frequent word": {
+     "ms": [
+      871,
+      788,
+      743
+     ],
+     "result": 15001
+    }
+   }
+  },
+  "plugin: E-24 limit inside the index search": "x.content) AGAINST ('+connection*' IN BOOLEAN MODE)\n--------------\n\nERROR 188 (HY000) at line 1: Operation was interrupted by end user (probably kill command?)\n",
+  "plugin: E-24 and 5,000 long texts": {
+   "tickets and entries": [
+    "21001",
+    "105004"
+   ],
+   "mean length of a text": "1216",
+   "index table in MB": "192",
+   "cost": {
+    "health, for comparison": 42,
+    "list": {
+     "ms": [
+      333,
+      378,
+      334
+     ],
+     "result": 20
+    },
+    "second page": {
+     "ms": [
+      258,
+      302,
+      456
+     ],
+     "result": 20
+    },
+    "list, open and unassigned": {
+     "ms": [
+      362,
+      160,
+      202
+     ],
+     "result": 20
+    },
+    "numbers per status": {
+     "ms": [
+      204,
+      185,
+      195
+     ],
+     "result": 15751
+    },
+    "search, rare word": {
+     "ms": [
+      374,
+      149,
+      142
+     ],
+     "result": 20
+    },
+    "search, word in a third of all entries": {
+     "ms": [
+      3548,
+      3563,
+      3751
+     ],
+     "result": 20
+    },
+    "search, two words": {
+     "ms": [
+      5207,
+      5140,
+      4988
+     ],
+     "result": 20
+    },
+    "search, nothing found": {
+     "ms": [
+      333,
+      138,
+      98
+     ],
+     "result": 0
+    },
+    "numbers for the frequent word": {
+     "ms": [
+      2892,
+      2706,
+      2921
+     ],
+     "result": 15751
+    }
+   },
+   "length of a long text": "20614"
+  },
+  "E-26 with the plugin": {
+   "all rights": {
+    "list": [
+     "closed by somebody else",
+     "closed in the database",
+     "nobody",
+     "own",
+     "referred",
+     "team"
+    ],
+    "other tickets in the list": 0,
+    "total of the counts": 6
+   },
+   "stored value of auto_refer_closed after installation": [
+    [
+     "1"
+    ]
+   ],
+   "limited to assigned tickets": {
+    "list": [
+     "closed by somebody else",
+     "own",
+     "referred",
+     "team"
+    ],
+    "other tickets in the list": 0,
+    "total of the counts": 4
+   },
+   "after closing in osTicket, setting as installed": {
+    "list": [
+     "closed by somebody else",
+     "own",
+     "referred",
+     "team"
+    ],
+    "other tickets in the list": 0,
+    "total of the counts": 4
+   },
+   "the same ticket open again, without referral": {
+    "list": [
+     "closed by somebody else",
+     "own",
+     "referred",
+     "team"
+    ],
+    "other tickets in the list": 0,
+    "total of the counts": 4
+   },
+   "after closing in osTicket, setting off": {
+    "list": [
+     "own",
+     "referred",
+     "team"
+    ],
+    "other tickets in the list": 0,
+    "total of the counts": 3
+   }
+  },
+  "plugin: E-24 other filters": {
+   "tickets and entries": [
+    "21006",
+    "105006"
+   ],
+   "mean length of a text": "1215",
+   "index table in MB": "192",
+   "word alone": {
+    "ms": [
+     2941,
+     2971,
+     2857,
+     2750,
+     2765
+    ],
+    "result": 20
+   },
+   "word, open": {
+    "ms": [
+     2828,
+     2771,
+     2932,
+     2772,
+     3146
+    ],
+    "result": 20
+   },
+   "word, open, one department, one day": {
+    "ms": [
+     171,
+     100,
+     84,
+     111,
+     109
+    ],
+    "result": 0
+   }
+  },
+  "plugin: time limit, worst case": {
+   "data": {
+    "tickets and entries": [
+     "30000",
+     "150000"
+    ],
+    "mean length of a text": "188",
+    "index table in MB": "41"
+   },
+   "every message contains": "frequentone frequenttwo",
+   "frequentone": {
+    "/tickets/search": [
+     {
+      "ms": 2598,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 4039,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 2776,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     }
+    ],
+    "/tickets/search/counts": [
+     {
+      "ms": 3181,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 3351,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 3238,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     }
+    ]
+   },
+   "frequentone frequenttwo": {
+    "/tickets/search": [
+     {
+      "ms": 3298,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 3809,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 2927,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     }
+    ],
+    "/tickets/search/counts": [
+     {
+      "ms": 2879,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 2684,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 2572,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     }
+    ]
+   },
+   "frequentone-frequenttwo": {
+    "/tickets/search": [
+     {
+      "ms": 4064,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 2535,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 3087,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     }
+    ],
+    "/tickets/search/counts": [
+     {
+      "ms": 2437,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 2755,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 2541,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     }
+    ]
+   },
+   "frequentone frequenttwo server license update": {
+    "/tickets/search": [
+     {
+      "ms": 2104,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 2471,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 2442,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     }
+    ],
+    "/tickets/search/counts": [
+     {
+      "ms": 2500,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 2311,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     },
+     {
+      "ms": 2091,
+      "status": 200,
+      "result": "found",
+      "searches still running afterwards": 0
+     }
+    ]
+   },
+   "database alone, two words": {
+    "limit 0.3 s": [
+     {
+      "ms": 2384,
+      "end": "stopped"
+     },
+     {
+      "ms": 1936,
+      "end": "stopped"
+     },
+     {
+      "ms": 1983,
+      "end": "stopped"
+     }
+    ],
+    "limit 1 s": [
+     {
+      "ms": 2206,
+      "end": "stopped"
+     },
+     {
+      "ms": 2153,
+      "end": "stopped"
+     },
+     {
+      "ms": 2255,
+      "end": "stopped"
+     }
+    ],
+    "limit 2 s": [
+     {
+      "ms": 3022,
+      "end": "finished"
+     },
+     {
+      "ms": 2666,
+      "end": "finished"
+     },
+     {
+      "ms": 2758,
+      "end": "finished"
+     }
+    ],
+    "limit 60 s": [
+     {
+      "ms": 3016,
+      "end": "finished"
+     },
+     {
+      "ms": 3298,
+      "end": "finished"
+     },
+     {
+      "ms": 3784,
+      "end": "finished"
+     }
+    ]
+   },
+   "database alone, as a phrase (not used any more)": {
+    "limit 0.3 s": {
+     "ms": 19584,
+     "end": "stopped"
+    },
+    "limit 60 s": {
+     "ms": 16571,
+     "end": "finished"
+    }
+   }
+  }
+ }
+}

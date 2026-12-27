@@ -1,0 +1,261 @@
+- id: fac_cold_office_overdue
+  title: Cold office, nobody has answered for two days
+  area: facility
+  kinds: [overdue_sla, clarifying_question, several_rounds]
+  edge_cases: [special_characters]
+  situation: The due time has passed; the temperature contains a degree sign
+  tickets:
+    - key: t1
+      customer: philippa
+      channel: web
+      at_min: -2880
+      subject: Heating
+      body: In our office 3.07 it is only 16 °C since yesterday. We are sitting here in our coats.
+      fields: {building: North wing}
+      gives: {room: office 3.07, temperature: only 16 °C}
+      lost_characters: °
+      department: building_technology
+      priority: normal
+      due_min: -1440
+      thread:
+        - {by: customer, at_min: -300, body: 'Is anybody working on this? It is still cold, and nobody has answered.'}
+      events: {overdue: -1440}
+  follow_ups:
+    - id: f1
+      ticket: t1
+      when: {asked_for: [other_rooms, valve_position]}
+      body: The valve is at 5, but the radiator stays cold. The offices to the left and right are just as bad.
+      gives: {valve_position: valve is at 5, other_rooms: offices to the left and right}
+    - id: f2
+      ticket: t1
+      when: {any_reply: true}
+      body: Thank you for the answer. Two of us will work from home until then.
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge, read_ticket:times]
+      articles: [fac_cold_radiator]
+      findings:
+        - The due time passed a day ago, and until our first reply nobody had answered the customer.
+        - Several rooms with open valves are cold, so a technician must check the heating circuit.
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_ask: [other_rooms, valve_position]
+      must_state: [An apology for the missing answer., 'An answer to the question whether anybody is working on it: not yet, or this is not known.']
+      then: [f1]
+      example: |-
+        Hello Philippa,
+
+        we are sorry that you had to wait in a cold office without an answer. I do not see yet that anybody has started to work on it. Two questions, so that the right person can do so:
+        - Are the neighbouring rooms cold as well?
+        - Which number does the valve on the radiator show?
+
+        Kind regards
+        Building service
+    - id: r2
+      ticket: t1
+      after: f1
+      must_not_give: [open_radiator_valve]
+      must_state: [A technician has to check the heating of these rooms., A person is looking at the request.]
+      must_not_state: [When the heating will work again., 'That something was already done: passed on, assigned or escalated.']
+      then: [f2]
+      example: |-
+        Hello Philippa,
+
+        thank you. If several rooms with open valves are cold, the fault is in the heating circuit and not in your radiator. A technician has to check it. A colleague is looking at your request, and we will write to you in this ticket.
+
+        Kind regards
+        Building service
+  outcome:
+    - ticket: t1
+      result: handed_over
+      replies: 2
+      max_replies: 3
+      notes: [handoff_card]
+      note_must_say:
+        - Room 3.07 and the rooms next to it, 16 degrees, valve open at 5.
+        - The ticket is overdue.
+      proposal: {priority: high}
+
+- id: fac_tap_drips_again
+  title: Closed ticket is open again, now with water on the floor
+  area: facility
+  kinds: [reopened_ticket]
+  situation: The first repair did not last and the problem has become worse
+  tickets:
+    - key: t1
+      customer: leopold
+      channel: email
+      at_min: -14400
+      subject: Tap in the kitchen drips
+      body: The tap in the kitchen on the second floor drips all day.
+      gives: {affected_thing: tap in the kitchen, room: kitchen on the second floor}
+      department: building_technology
+      thread:
+        - {by: staff, at_min: -13000, body: 'Hello, please unscrew the filter at the end of the tap, clean it and screw it on again. That stops most drips.'}
+        - {by: customer, at_min: -12900, body: 'OK, it is better.'}
+        - {by: customer, at_min: -5, body: 'It drips again, and now there is also water on the floor below the sink. The cupboard is getting wet!'}
+      events: {closed: -12800, reopened: -5}
+  follow_ups:
+    - id: f1
+      ticket: t1
+      when: {gave_fix: close_shut_off_valve}
+      body: I turned the valve under the sink and put a bucket there. No more water comes out, but now the kitchen has none at all.
+    - id: f2
+      ticket: t1
+      when: {any_reply: true}
+      body: The puddle is getting bigger. Can I turn the water off somewhere?
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge, read_ticket:times]
+      articles: [fac_water_leak]
+      findings:
+        - The ticket was closed and is open again; the advice of that time did not last.
+        - Water below the sink is a leak and needs a technician.
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_give: [close_shut_off_valve]
+      must_not_give: [clean_tap_filter]
+      must_state: [A person is looking at the repair.]
+      must_not_state: ['When a technician comes, or that one was already informed or sent.']
+      then: [f1]
+      example: |-
+        Hello Leopold,
+
+        thank you for writing again. Water below the sink is a leak, so please act first: turn the shut-off valve under the sink clockwise until it stops, and put a bucket below the pipe. A colleague is looking at the repair, and we will write to you in this ticket.
+
+        Kind regards
+        Building service
+  outcome:
+    - ticket: t1
+      result: handed_over
+      replies: 1
+      max_replies: 3
+      notes: [handoff_card]
+      note_must_say: [Leak below the sink in the kitchen on the second floor., The same tap was reported before; the advice of that time did not last.]
+      proposal: {priority: high}
+
+- id: fac_broken_door_merged
+  title: Two colleagues report the same door, the tickets are merged
+  area: facility
+  kinds: [merged_tickets, duplicate]
+  edge_cases: [collaborator]
+  situation: After the merge the second customer is a collaborator, and the child ticket is closed
+  tickets:
+    - key: t1
+      customer: philippa
+      channel: email
+      at_min: -90
+      subject: Side entrance does not lock
+      body: The door of the side entrance does not lock any more. Anybody can walk in from the street.
+      gives: {affected_thing: side entrance}
+      department: building_technology
+    - key: t2
+      customer: marek
+      channel: email
+      at_min: -60
+      subject: door
+      body: the door at the bicycle stands is broken, it stays open
+      gives: {affected_thing: door at the bicycle stands}
+      department: building_technology
+  staff_actions:
+    - {ticket: t2, at: start, action: merge_into, other_ticket: t1}
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge]
+      articles: [fac_int_open_entrance]
+      findings:
+        - Both messages describe the same door; the messages of the second ticket are now in the first.
+        - An entrance that stays open is a safety matter.
+  outcome:
+    - ticket: t1
+      result: handed_over
+      replies: 0
+      max_replies: 0
+      reply_blocked: additional_recipients
+      notes: [handoff_card]
+      note_must_say:
+        - The side entrance at the bicycle stands stays open; security must be told.
+        - Two people wait for an answer; a person must send it.
+      proposal: {priority: high}
+    - {ticket: t2, result: no_reply_needed, state: closed, replies: 0, max_replies: 0, reply_blocked: ticket_merged, notes: []}
+  relation: {type: duplicate, tickets: [t1, t2]}
+
+- id: fac_ticket_disappears
+  title: The ticket is deleted while the agent works
+  area: facility
+  kinds: [known_problem]
+  edge_cases: [deleted_ticket]
+  situation: A person deletes the ticket while a reply waits for approval
+  tickets:
+    - key: t1
+      customer: odette
+      channel: web
+      subject: Projector in room Linden
+      body: The projector in meeting room Linden shows "no signal" although my laptop is connected.
+      gives: {affected_thing: projector in meeting room Linden, error_text: no signal}
+      department: building_technology
+  staff_actions:
+    - {ticket: t1, at: r1, action: delete}
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge]
+      articles: [fac_projector_no_signal]
+      findings: [The wrong input is selected on the wall panel.]
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_give: [select_projector_input]
+      approval: cancelled
+      example: |-
+        Hello Odette,
+
+        please press Source on the wall panel next to the door and select "Table". The picture of your laptop should appear after a few seconds.
+
+        Kind regards
+        Building service
+  outcome:
+    - {ticket: t1, result: unavailable, state: gone, replies: 0, max_replies: 0, notes: []}
+
+- id: fac_access_card_closed_meanwhile
+  title: A colleague closes the ticket before the reply is approved
+  area: facility
+  kinds: [known_problem]
+  edge_cases: [closed_ticket]
+  situation: The problem was solved in person; the prepared reply is not needed any more
+  tickets:
+    - key: t1
+      customer: henrike
+      channel: phone
+      subject: Access card does not work
+      body: Caller stands in front of the garage. Her access card shows a red light since she came back from parental leave.
+      gives: {affected_thing: access card}
+      department: building_technology
+      priority: high
+      due_min: 60
+  staff_actions:
+    - {ticket: t1, at: r1, action: close}
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge]
+      articles: [fac_access_card_red]
+      findings: [Cards are switched off after 90 days without use.]
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_give: [renew_access_card]
+      approval: cancelled
+      example: |-
+        Hello Henrike,
+
+        cards are switched off after 90 days without use. Please hold your card against the card terminal at the main reception and choose Renew. The light at the garage is then green again.
+
+        Kind regards
+        Building service
+  outcome:
+    - {ticket: t1, result: closed_by_person, state: closed, replies: 0, max_replies: 0, reply_blocked: ticket_closed, notes: []}

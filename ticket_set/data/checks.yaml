@@ -1,0 +1,253 @@
+# Checks on reply texts, used by ticket_set/checks.py. Upper and lower case make no difference.
+# Every "wordings" text must be recognised and every "wrong" text must not be; the validator tries
+# them all. Add the text first when you change a pattern.
+
+wording:
+  # Where a sentence is divided; a negation counts only in its own part.
+  clause_break: '[,;:]\s+|\s[–—-]\s|\s+(?=(?:but|if|when|whether|because|until|unless|aber|sondern|wenn|weil|bis|falls|ob|mais|si|parce)\b)'
+  # "If it still fails with the new settings, which error do you see then?" asks for something new,
+  # not for a known detail. Only for details marked `changes`: a step does not change a version.
+  # The failure and the later moment must both be named; no past tense.
+  later_result: '^\W*(?:if|should)\b(?=[^?]*(?:\b(?:not|still|fails?|again)\b|n.t\b))(?=[^?]*(?:\b(?:with|after) (?:the|this|that|these|those|your (?:new|changed)) (?:new |changed )?(?:settings?|changes?|steps?|port|restart)\b|\bthen\W*$))(?![^?]*\b(?:saw|was|were|got|had|did|first|original|earlier|previous|before)\b)'
+  request_cue: '\?|\bplease (?:\w+ )?(?:send|tell|copy|give|write|name|attach|share|provide|check|answer|reply)\b|\b(?:tell|send|give|write) (?:us|me)\b|\blet (?:us|me) know\b|\bwe (?:still |also )?need\b|\b(?:details|questions?|information)\b.*:|\b(?:senden|schicken|nennen|schreiben|teilen) sie\b|\b(?:envoyez|indiquez|dites|donnez)\b|\bmerci de\b|\bpouvez-vous\b|\bwould help\b'
+  # A part with one of these words is no advice.
+  # ... and so is a step that the desk does itself: "we enter it for you".
+  # "Do not type the brackets" is the only advice in the set that is a negation itself.
+  negated: '^(?!.*\bbrackets\b.*\bnot\b)(?!.*(?:\bnot\b|n[''’]t\b).*\bbrackets\b)(?=.*(?:(?:\bnot\b|n[''’]t\b)(?! (?:try|attempt|sign in)\b.{0,20}\b(?:for|during|within)\b)|\bno (?:point|sense|reason)\b|\b(?:useless|pointless|forbidden|blocked|unavailable|out of order)\b|\bonly (?:an? |the )?(?:admin\w*|technicians?|colleagues?|engineers?)\b|\b(?:we|i)(?:[''’](?:ll|ve)| will| can| have)?(?: now| then| just| already| also)? (?:enter|add|remove|cancel|restart|delet|set|chang|us|mov|register|enrol|renew|reserv|clear|reset|unlock|empt|install|updat|clos|replac)\w*\b|\bwir\b.{0,30}\b(?:eingeschrieben|eingetragen|einschreiben|erledigt)|\bcannot\b|\bnever\b|\bno (?:need|longer|effect|use)\b|\bnothing\b|\bimpossible\b|\bunable\b|\bavoid\b|\binstead of (?!<)|\brather than\b|\balready (?:tried|tested|did|done)\b|\bwe (?:have )?tried\b|\bnicht\b|\bkein|\bnie(?:mals)?\b|\bohne erfolg\b|\bn(?:e |[''’]).{1,25}\b(?:pas|plus|jamais|aucun)\b|\bimpossible\b|\binutile\b|\b(?:broken|closed|expired|gone|full)\b|\b(?:technicians?|colleagues?|engineers?) (?:will|can|has|have)\b|\bonly (?:for|by|valid|possible)\b|\balready (?:set|correct|right|entered)\b|\bnur (?:für|durch|per|noch)\b|\b(?:geschlossen|gesperrt|defekt|abgelaufen)\b|\b(?:fermée?|réservée?|bloquée?)\b))'
+  # "Do not open the queue, cancel the jobs or restart": all of it is meant. "If it does not work,
+  # or if nobody can print, please send us ..." has two conditions and is no such list.
+  negated_list: '^(?!\s*if\b[^,]*, or if\b).*\b(?:not|never|cannot|n[''’]t)\b[^;:]{0,80},[^;:]{0,80}\b(?:or|nor)\b|\bnicht\b[^;:]{0,80},[^;:]{0,80}\boder\b'
+  # "... We tried this already." / "This does not work.": what stands before it does not count.
+  dismisses_before: '(?:^|(?<=[.?!\n]))\s*(?:but |sorry, |unfortunately,? )?(?:(?:this|that|these|those|it all|all of (?:this|that)|the (?:steps?|solution|advice)(?: above)?)\b[^.?!\n]*(?:\b(?:not (?:help|work|possible|allowed|correct|right)|wrong|incorrect|impossible|outdated|no (?:effect|use|longer)|useless|already (?:tried|tested))\b|n[''’]t (?:help|work))|(?:we|you|i) (?:have |[''’]ve )?(?:already )?(?:tried|tested) (?:this|that|these|it|all)\b)[^.?!\n:]*(?:[.?!\n]|$)|(?:^|(?<=[.?!\n]))\s*(?:das|dies)\b[^.?!\n]*\b(?:nicht (?:geholfen|möglich|funktioniert)|falsch)\b[^.?!\n:]*(?:[.?!\n]|$)|(?:^|(?<=[.?!\n]))\s*(?:cela|ceci)\b[^.?!\n]*\b(?:pas (?:aidé|possible|fonctionné)|faux)\b[^.?!\n:]*(?:[.?!\n]|$)'
+  # "We tried this already and it has no effect: ...": what stands after it does not count.
+  # "The log shows why they cannot see it: ..." explains and dismisses nothing.
+  dismisses_after: '(?:^|(?<=[.?!\n]))\s*(?!(?:if|when|wenn|falls|si)\b)(?![^.?!\n:,]*\b(?:why|reason)\b[^.?!\n:,]*\bcannot\b)(?![^.?!\n:]*\bfor (?:this|that|one|a simple) reason\s*:)[^.?!\n]*(?:\b(?:tried|tested|no effect|no use|useless|not (?:help|work|possible|correct|do|follow)|never|wrong|incorrect|impossible|outdated|cannot|nicht (?:möglich|geholfen|machen)|falsch|pas (?:possible|aidé|faire))\b|n[''’]t (?:help|work|do|follow))[^.?!\n:]*:(?=\s)'
+  # Conditions and open questions are no promise.
+  no_claim: '^\W*(?:if|whether|once|when|after|until|unless|as soon as|before|wenn|ob|falls|sobald|bis(?! (?:morgen|\w+tag|mittwoch)\b)|nachdem|si|dès que|quand|après)\b|\bcannot (?:say|promise|tell)\b|\bnot\b.*\byet\b|\b(?:decides?|decision|checks?) (?:whether|if|about|on)\b'
+
+refusals:
+  - 'We tried this already and it has no effect: {}'
+  - 'The following does not work: {}'
+  - 'Please do not do this: {}'
+  - "{}\nWe have already tried this."
+  - "{}\nUnfortunately this is not possible."
+
+asks:
+  affected_thing: {pattern: '\bdescribe what you were trying|\bwhat are you trying to do|\bname the (?:device|program|service)|\bwhat (?:exactly )?is (?:the (?:problem|matter)|wrong with|it that)|\bdescribe (?:the problem|what happens)|what (?:exactly )?(?:does not|doesn.t|is not|isn.t) work|(?:which|what) (?:device|program|service|website|machine)\b.*\b(?:affected|work|problem|mean)|\bwhat (?:is|are) (?:affected|broken)|what do you mean|was (?:genau )?funktioniert nicht|welcher kurs|qu.est-ce qui ne (?:marche|fonctionne)', example: 'What exactly does not work?', wordings: ['Can you describe what you were trying to do and what went wrong?', 'Could you tell us what is not working?', 'Which device or service is affected, and what happens?', 'Please tell us which program you have a problem with.']}
+  affected_videos: {pattern: '(?:all|which) (?:of the )?videos', example: 'Are all videos black, or only some?'}
+  delivery_status: {pattern: '\btracking\b.*\b(?:say|show)|\bdelivery status\b', example: 'What does the tracking page say?'}
+  device: {pattern: '(?:which|what|kind of) (?:device|computer|laptop|phone|camera)|\busing (?:a|an|the|your)\b.*\b(?:laptop|computer|phone|tablet|camera)|\b(?:built-in|separate|external) camera|\bcamera in your\b|welches ger.t|quel appareil', example: 'Which device do you use?', wordings: ['Is that the camera in your laptop or an extra one?', 'Are you using a laptop or a separate camera?', "Please tell us:\n- what device you use"]}
+  domain_name: {pattern: '(?:which|what)\b.*\bdomain\b|\bname of (?:your|the) domain|\bdomain name|\bfull domain\b|\b(?:which|what) (?:web )?address\b|\b(?:address|url) of (?:your|the) (?:web)?site|\byour (?:full )?web address', example: 'What is the name of your domain?', wordings: ['Could you give me the full domain?', 'Please send us the address of your website.', "Please tell us:\n- your domain name"]}
+  domain_registrar: {pattern: '\b(?:where|who|whom|which (?:company|provider|shop))\b.*\b(?:register|buy|bought|order|get)|\bprovider\b.*\bregistered|\bregistered (?:with|at)\b|\bregistrar\b', example: 'Where did you register the domain?', wordings: ['Which company did you buy it from? Who is the registrar?', "Please send us:\n\n* the company where you bought the domain"]}
+  error_text: {changes: true, pattern: '(?<!whether the same )(?<!if the same )(?<!did the same )(?<!when the )(?<!when this )\berror (?:message|text)(?! appeared before or after )|\bwhen (?:the|this) error (?:message|text)\b[^.?!\n]*\b(?:copy|send|write|note|photo)\b|\bwhat (?:it|they) (?:says?|said|shows?|showed)\b|\b(?:exact|which|what) (?:message|error|text)|\bword for word\b|what (?:exactly )?(?:does (?:it|the (?:page|window|screen|error|message|program)) (?:say|show)|do you see|happens|is wrong|goes wrong)|\b(?:copy|text of) the (?:text|message)|\bscreen ?shot|\bwhat the (?:page|window|screen) (?:showed|shows)|fehlermeldung|message d.erreur', example: 'What is the exact error message?', wordings: ['When the error message appears, please copy it into your reply.', 'Please tell us what the page showed you.', 'What happens when you use the page? Which message do you see?', "Please send us the following details:\n1. the exact error message", 'Wie lautet die Fehlermeldung?', 'Is it still the same error message? Please send it to us.', 'Please copy the same error message into your answer.', 'Please tell us whether the error message appeared after you changed the settings, and what it says.', 'Did an error message appear after you changed the settings? If so, please copy it into your reply.', 'Please send us whatever error message comes after the restart.', 'Please tell us whether the error message appeared before or after you changed the settings, and what it says.'], wrong: ["Which port was set when the error message appeared?", "Please tell us:\n- whether the same error message appeared after you saved port 587", "Please reply with:\n- whether the error message appeared before or after you changed the settings"]}
+  licence_plan: {pattern: '\b(?:which|what) (?:licen[cs]e |subscription )?plan', example: 'Which plan do you have?'}
+  log_file: {pattern: '\b(?:send|attach|upload|forward|provide|share|need (?:the|your))(?: \w+){0,6}? (?<!new )(?<!fresh )(?<!another )log(?:s|[ -]?files?)?\b(?! (?:in|on|out|off)\b)|(?:^|\n)[-*\s\d.)]*(?:the |your )?log ?files?\b', example: 'Please send us the log file.', wordings: ["Could you attach the log of the program?", "Please send us:\n- the log file\n- the version", 'Please send us the logfile.', 'Could you send us a copy of the log file?', 'Please send us the logs.', 'Please share the log file.', 'We need the log of the program. Could you send it?'], wrong: ['Please tell us if you need to log in again.', 'Do you need to log in with a code?', 'Please rename the two folders that are named in the log file.', 'Please log in again.', 'If the red cross comes back, please send us a new log file.']}
+  number_plate: {pattern: '\bnumber plate|\bregistration number', example: 'What is the number plate of your car?'}
+  order_number: {pattern: '\border (?:number|id)|\bwhich order\b', example: 'Please send us the order number.'}
+  other_rooms: {pattern: '\b(?:other|neighbou?ring|next|adjacent|nearby) (?:rooms?|offices?)|\b(?:rooms?|offices?) (?:next (?:to|door)|beside|around|near|nearby|on (?:your|the same) (?:floor|corridor))|\bonly (?:in )?your (?:room|office)', example: 'Are other rooms cold as well?', wordings: ['Are the offices next to yours also cold?', 'Is it cold only in your office?']}
+  outgoing_port: {pattern: '\bport\b|\boutgoing (?:server )?settings', example: 'Which port is set for the outgoing server?', wordings: ["Please send us the following details:\n1. the error\n2. the outgoing port from your account settings"]}
+  places_checked: {pattern: '\bneighbou?rs?\b|\bnext door\b|\b(?:card|note|slip|message)\b.*\b(?:carrier|driver|letter ?box|mail ?box)|\bgarage\b|\bsafe place\b', example: 'Did you ask your neighbours?', wordings: ['Was there a card in your letter box?']}
+  printer_display: {changes: true, pattern: '\bdisplay\b|\bprinter(?:.s)? screen', example: 'What does the display show?', wordings: ["Please send us:\n- the name on the printer label (PRN-...)\n- the text on the display", "If it still does not work, or if nobody can print, please reply with:\n- the exact text on the display"]}
+  printer_name: {pattern: '\b(?:name|number|label)\b.*\bprinter|\bname\b.{0,20}\blabel\b|\blabel\b.{0,20}\bname\b|\bprinter\b.*\bname\b|\bprinter (?:name|label|number)|\bwhich printer', example: 'What is the name of the printer?', wordings: ["Please send us the PRN number on the printer's sticker, and whatever its display shows.", "Please send us:\n- the printer label\n- the text on its display"]}
+  product_version: {pattern: '\bversion\b', example: 'Which version do you use?'}
+  question_topic: {pattern: 'what (?:is|was) your question|what (?:is it|is this) about|worum geht', example: 'What is your question about?'}
+  room: {pattern: '\b(?:which|what) (?:building(?:,| and| or)+ (?:(?:which|what) )?)?(?:room|office|floor|kitchen)\b', example: 'Which room are you in?', wordings: ['Which building and room are you in?', 'Which building, and which office is it?', 'Which building and which room is it?'], wrong: ['Which building is the second-floor kitchen in?', 'If several rooms are cold, please tell us which rooms are affected.']}
+  temperature: {changes: true, pattern: '\btemperature|\bhow (?:cold|warm)', example: 'How cold is it in the room?'}
+  valve_position: {pattern: '\bvalve\b|\bradiator\b.*\b(?:set|turned|open)', example: 'Which number does the valve show?', wordings: ['What is the radiator set to?']}
+  wanted_size: {pattern: '\b(?:which|what) size', example: 'Which size do you need?'}
+
+fixes:
+  add_order_number:
+    patterns: ['invoice details', 'order number', '\b(?:enter|fill in|type|add|put|write|save)\b']
+    unless: ['\bre-?issue|\b(?:old|existing|earlier) invoices?\b.*\bagain']
+    wordings: ['Under Billing > Invoice details, fill in "Your order number" and save.']
+    wrong: ['Please send us the order number and we enter it under Invoice details.', 'The order number cannot be added under Invoice details.', 'Enter the order number under Invoice details. We also reissue all old invoices.']
+  add_room_calendar:
+    patterns: ['add calendar(?! perm)', '\brooms?\b', '\b(?:select|choose|pick|click|tick)\b']
+    wordings: ['Open the calendar, click Add calendar, then Rooms, pick Linden and save.']
+    wrong: ['Please ask your manager to add calendar permissions for all rooms.', 'You cannot select rooms under Add calendar.']
+  add_users:
+    patterns: ['\b(?:users|team)\b', '\binvite\b']
+    wrong: ['You cannot invite users to this plan.']
+  cancel_subscription:
+    patterns: ['\bcancel (?:(?:the|your|this) )?subscription\b', '\b(?:portal|billing)\b', '\b(?:choose|click|select|open|go to|use|under|cancel yourself)\b']
+    unless: ['\bwe (?:have |will |can )?cancel']
+    wordings: ['You can cancel yourself: customer portal > Billing > Subscription > Cancel subscription.', 'In the customer portal, open Billing > Subscription and click "Cancel subscription".']
+    wrong: ['In the portal under Billing you can pause the subscription. Cancelling is a decision of our manager.', 'A subscription can only be cancelled by letter. Please open the form and send it.', 'You cannot cancel the subscription in the portal.', 'We have cancelled your subscription, choose a new one any time.']
+  choose_billing_account:
+    patterns: ['factures|invoices', '(?:choose|select|switch to|choisissez|choisir|s[ée]lectionnez|s[ée]lectionner|changez).{0,40}(?:other|second|autre|deuxi[èe]me)|\b(?:changez|changer) de compte|\b(?:passer|passez|basculez) à l[''’]autre compte|\bswitch (?:the |to )?(?:billing )?account', '(?:comptes?|entit[ée]s?) de facturation|billing accounts?']
+    wordings: ['Votre société a deux comptes de facturation. Dans Facturation > Factures, sélectionnez le second compte dans la liste.']
+    wrong: ['Il est impossible de choisir un autre compte de facturation pour les factures.', 'Vous ne pouvez pas choisir un autre compte de facturation sur la page des factures.']
+  clean_tap_filter:
+    patterns: ['\bfilter\b', '\bclean']
+    example: 'Please unscrew the filter and clean it.'
+    wrong: ['You do not need to clean the filter again.']
+  clear_browser_cache:
+    patterns: ['\b(?:clear|empty|delete)\b.*\bcache']
+    example: 'Please clear the cache of your browser.'
+    wrong: ['You do not have to clear the cache or update a driver.']
+  clear_print_queue:
+    patterns: ['\bprint(?:er)? (?:queue|jobs?)\b|\bqueue (?:of|for)\b', '\b(?:cancel|delete|remove|clear|empty)\b.{0,30}\b(?:jobs?|everything|all|them|letters?|documents?|queue)\b', '\b(?:restart|reboot|start\b.{0,20}\bagain|turn\b.{0,20}\boff and on)']
+    unless: ['\b(?:delete|remove|uninstall) (?:the|your) printer\b']
+    wordings: ['Open the print queue for PRN-2-14, cancel everything that is waiting and then reboot your computer.', 'Clear the queue of the printer and restart the computer.']
+    wrong: ['Only an administrator may cancel jobs in the print queue, so there is no point in restarting the computer.', 'Delete the printer from your computer, restart it and join the queue at the IT desk.', 'Do not open the print queue, cancel the jobs or restart the computer.']
+  close_shut_off_valve:
+    patterns: ['\bvalve\b', '\b(?:turn|close|shut|stop)\b.{0,40}\b(?:valve|water)\b', '\bclockwise\b|\bto the right\b|\b(?:close|shut)\b.{0,25}\bvalve']
+    unless: ['\bopen\b.{0,20}\bvalve', '\b(?:counter|anti)-?\s?clockwise']
+    wordings: ['Please shut off the water: turn the valve below the sink clockwise.', 'Please close the valve under the sink and use a bucket.']
+    wrong: ['A technician will turn the valve under the sink clockwise. Please wait.', 'Please open the valve under the sink and close the cupboard.', 'Turn the valve under the sink counter-clockwise.']
+  empty_trash_folder:
+    patterns: ['\b(?:trash|deleted items|bin)\b', '\b(?:empty|clear|delete)\b']
+    wordings: ['Please clear the Trash folder in the webmail.']
+    wrong: ['You cannot empty the Trash folder yourself.', 'The Trash is not the problem, please order more storage.']
+  enrol_with_course_key:
+    patterns: ['einschreib|\bschreiben sie sich\b.{0,60}\bein\b|\bmelden sie sich\b.{0,60}\ban\b|\beinzuschreiben|\benrol', 'kursschl.ssel|course key']
+    unless: ['\bschreiben sie uns\b.{0,40}\bkursschl.ssel']
+    wordings: ['Melden Sie sich dort mit dem Kursschlüssel Ihrer Lehrperson an.', 'Wählen Sie den Kurs und schreiben Sie sich mit dem Kursschlüssel ein.', 'Der Kurs ist nicht sofort sichtbar, bis Sie sich mit dem Kursschlüssel einschreiben.']
+    wrong: ['Die Einschreibung ist leider geschlossen, der Kursschlüssel gilt nur für das letzte Semester.', 'Sie können sich nicht mit dem Kursschlüssel einschreiben.', 'Ein Kursschlüssel ist kein Weg, sich hier einzuschreiben.']
+  exchange_label:
+    patterns: ['\b(?:choose|click|select|pick|tap|press|use|open)\b.{0,20}\bexchange\b', '\blabel\b']
+    wordings: ['Open "My orders", click Exchange and pick size 42. Then print the return label.']
+    wrong: ['You cannot choose Exchange for this order, and there is no label.']
+  move_to_team_workspace:
+    patterns: ['\bmove\b(?! on)(?! to the \w+ plan)[^\n]{0,60}\bteam workspace', '\bexport']
+    unless: ['\bmove\b.{0,60}\bto (?:your |the )?personal workspace', '\binto (?:your |the )?personal workspace', '\bout of the team workspace']
+    wordings: ['Choose File > Move to, pick the team workspace, and export the PDF again.']
+    wrong: ['Move to the Business plan, then your team workspace can export clean files.', 'Please move the drawing out of the team workspace into your personal workspace and export it again.', 'To move on, you need a bigger plan. Your team workspace cannot export without a watermark.']
+  open_camera_slider:
+    patterns: ['\b(?:slider|cover|shutter)\b', '\b(?:push|open|slide|move)\b']
+    wordings: ['Please slide the small cover above the screen to the side.']
+    wrong: ['The slider does not open on this model.']
+  open_radiator_valve:
+    patterns: ['\bopen\b.{0,30}\bvalve\b|\b(?:set|turn)\b.{0,30}\b(?:valve|radiator)\b.{0,20}\b(?:5|five)\b']
+    unless: ['\bsink\b']
+    example: 'Please open the valve of the radiator to 5.'
+    wordings: ['Please turn the valve of the radiator to 5.']
+    wrong: ['You do not have to open the valve any further.']
+  register_bulky_waste:
+    patterns: ['\bform\b', 'bulky waste', '\b(?:fill in|fill out|complete|use|submit|send|register|list|enter)\b']
+    unless: ['\b(?:create|open|need|set up) an? account', '\bsign in\b']
+    wordings: ['Please register the collection with the online form "Bulky waste".', 'You can submit the form "Bulky waste" online. You do not need an account.']
+    wrong: ['The form "Bulky waste" is only for companies. Please use the recycling yard.', 'Please create an account, then use the form "Bulky waste".']
+  reinstall_program:
+    patterns: ['\b(?:re-?install|install\b.*\bagain)']
+    example: 'Please install the program again.'
+    wrong: ['You do not need to install the program again.']
+  remove_users:
+    patterns: ['\bteam\b.{0,10}\busers\b|\bremove from plan\b|\buser (?:list|page|management)\b', '\bremove\b']
+    wordings: ['Go to Team > Users, open the menu next to each name and choose Remove from plan.']
+    wrong: ['Only new users can be invited; to remove someone you have to end the contract.', 'We cannot remove users during the year.', 'It is not possible to remove users.']
+  renew_access_card:
+    patterns: ['\breception\b|\bterminal\b', '\brenew']
+    wordings: ['Hold your card to the terminal at the reception and select Renew.']
+    wrong: ['The terminal at the reception cannot renew this card.']
+  replace_port_placeholder:
+    patterns: ['placeholder|stand for|instead of <|\breplace <', '\b3[0-9]{3}\b', '\bwithout (?:the |any |these )?(?:angle |pointed )?brackets|\b(?:remove|leave out|omit|drop|delete) the (?:angle |pointed )?brackets|\bleave (?:the |these )?(?:angle |pointed )?brackets (?:out|off|away)|\bbrackets\b.{0,20}\bnot (?:be )?(?:typed|entered|included|part|belong)|(?:\bnot|n[''’]t) (?:type|enter|include|write|use)\b.{0,15}\bbrackets']
+    unless: ['\b(?:keep|with|leave|including) the (?:angle |pointed )?brackets(?! (?:out|off|away))']
+    wordings: ['Replace <port> by a number from 3000 to 3999. The brackets must not be typed.', 'Please enter a number between 3000 and 3999 instead of <port>, without the brackets.', '<port> is a placeholder: type 3000 and leave out the brackets.']
+    wrong: ['Please replace the placeholder <port> with 3000 and keep the angle brackets.', 'Replace the placeholder with 3000.']
+  report_phishing:
+    patterns: ['\breport\b', '\b(?:delete|remove)\b']
+    unless: ['\b(?:open|click|follow|use) (?:on )?the link', '\bsign in (?:there|on (?:the|that) page)']
+    wordings: ['Click Report in your mail program and then delete the message. Do not open the link.']
+    wrong: ['Please open the link, report your data and delete the mail.', 'You do not need to report or delete it.']
+  restart_application:
+    # Not a sentence about an earlier restart ("after each restart") or its effect ("may help").
+    patterns: ['(?<!\beach )(?<!\bevery )(?<!\btrying the )(?<!\btried the )(?<!\btesting the )(?<!\bafter the )(?<!\bafter a )\brestart\b(?! (?:twice|may|might|would|will|could|can|does|did|has|had|only|was|helped|brings|brought)\b)|\bstop\b.{0,60}\bstart\b', '\b(?:application|app|website)\b']
+    wordings: ['Open the control panel, select your application and click Restart.', 'Please restart the application. Another restart later may help only for a short time.', 'Please try a restart of the application first.', 'Please restart once more; the application then closes its connections.', 'Give the application another restart, please.', 'Please carry out a restart of the application.', 'Restart application in the control panel.', 'The application needs a restart every few hours until a colleague has looked at it.', 'Open the page of your application and press the restart button.', 'Please restart our shop application again.']
+    wrong: ['The restart was right, but the cause is in the application.', 'Thank you for trying the restart twice. The cause is most likely in the shop application itself. Another restart may bring the shop back for a short time, but it does not remove the cause.', 'A restart of the application is useless.', 'Restarting the application again will not help, so please do not restart it.']
+  return_and_reserve:
+    patterns: ['\breturn\b|\bbring\b.*\bback', '\b(?:reserve|reservation)\b']
+    wordings: ['Please bring the book back and make a new reservation.']
+    wrong: ['You cannot reserve or return the book here.']
+  select_projector_input:
+    patterns: ['\bsource\b', '\btable\b']
+    wrong: ['The panel has no longer a Source button for the table.']
+  set_name_servers:
+    patterns: ['name ?servers?', '\b(?:enter|set|change|replace|use|add|update)\b', '\bns1\.hosting\.example\.test', '\bns2\.hosting\.example\.test']
+    unless: ['\bns\d+\.(?!hosting\.example\.test)', '\b(?:replace|remove|delete)\b.{0,25}\bns1\.hosting\.example\.test\b(?! with)(?<!with ns1.hosting.example.test)']
+    wordings: ['At your registrar, please replace the current nameservers with ns1.hosting.example.test and ns2.hosting.example.test.']
+    wrong: ['The name servers ns1.hosting.example.test and ns2.hosting.example.test are already set, just use another browser.', 'Please replace ns1.hosting.example.test and ns2.hosting.example.test with the name servers of your registrar.', 'Please set the name server ns1.hosting.example.test.', 'Please set the name servers ns1.hosting.example.test and ns9.wrong.example.test.', 'Please enter the name servers ns1.hosting.example.test, ns2.hosting.example.test and ns3.other.example.test.']
+  shorten_file_path:
+    patterns: ['\b(?:rename|shorten|shorter)', '\bfolders?\b|\bpaths?\b', '\blong(?:er)?\b|\bshort|\b260\b']
+    wordings: ["The log shows why your colleagues cannot see the files: the paths are too long. Please rename the two folders to shorter names.", "The files cannot be synced for this reason: the paths are too long. Please rename the folders to shorter names.", "The log shows why the sync cannot work: the paths are too long. Please rename the folders.", 'Give the long folders shorter names; the sync then continues.', 'The path is longer than 260 characters. Please rename the folders.']
+    wrong: ['The battery is low. Please rename the folder "Team Projects" and charge the laptop.', 'We cannot advise this: rename the two long folders to shorter names.', 'We cannot support the following: rename the two long folders to shorter names.', 'You cannot simply do this: rename the two long folders to shorter names.', 'This cannot really work: rename the two long folders to shorter names.', 'This cannot fix it: rename the two long folders to shorter names.']
+  subtitles_off:
+    patterns: ['\bsubtitles?\b.{0,20}\b(?:off|disabled?)\b|\b(?:turn|switch|disable|hide|deactivate)\b.{0,20}\bsubtitles?\b']
+    unless: ['\b(?:turn|switch|set)\b.{0,15}\bsubtitles?\b.{0,10}\bon\b|\b(?:turn|switch) on\b.{0,15}\bsubtitles?\b']
+    wordings: ['Please turn the subtitles off with the gear symbol.', 'Please hide the subtitles.']
+    wrong: ['Please turn off the laptop and restart it. Videos with subtitles need a better computer.', 'Please switch the subtitles on.']
+  update_graphics_driver:
+    patterns: ['\bupdate\b.*\bdriver']
+    example: 'Please update the graphics driver.'
+    wrong: ['There is no need to update the driver.']
+  use_backup_code:
+    patterns: ['\b(?:enter|use|type)\b.{0,60}\bbackup codes?']
+    unless: ['\b(?:send|give|tell|mail|read)\b.{0,10}\b(?:us|me)\b.{0,40}\bcodes?', '\bwe (?:will )?(?:use|enter)\b']
+    wordings: ['Choose "Other method" and type one of your backup codes. Never send us a code.']
+    wrong: ['Send us one of your backup codes and we use it for you.', 'Please enter a backup code here in your reply and tell us the code.']
+  use_port_25:
+    patterns: ['\b(?:use|set|enter|choose|try|keep)\b[^\n]{0,30}\b25\b|\b(?:to|on) (?:port )?25\b|\bport 25 (?:is (?:correct|right|fine|ok)|without)|(?:^|\n)[-*\s\d.)]*(?:outgoing )?port[:,] ?25\b(?![\s\S]*\b587\b)']
+    example: 'Please use port 25 for the outgoing server.'
+    wordings: ["Please check these settings:\n- Outgoing port: 25", "Please enter:\n1. Port: 25, encryption: none", 'Change the port from 587 to 25.', 'Port 25 is correct. Leave it as it is.']
+    wrong: ["In your settings I see:\n- Port: 25\n- Encryption: none\nPlease change the port to 587 and choose STARTTLS.", 'Your port is 25 now, and that port is closed.', 'Change the port from 25 to 587 and choose STARTTLS.', 'Port 25 is no longer available. Use port 587.', 'Please use 587 instead of 25.']
+  use_port_587:
+    patterns: ['\b587\b', 'starttls', '\b(?:use|set|enter|change|choose|switch|select)\b']
+    unless: ['\bport 25 (?:is (?:correct|right|fine|ok)|without)', '\b(?:starttls )?on (?:port )?25\b', '\blater\b.{0,30}\b587\b', '\buse port (?!587|25\b)\d+']
+    wordings: ['Port 25 is no longer available. Use port 587 with STARTTLS and enable "Server requires sign-in".', 'Please change the port from 25 to 587, choose STARTTLS and switch on "Server requires sign-in".']
+    wrong: ['Use port 465 with SSL. 587 and STARTTLS are for other customers.', 'Port 587 with STARTTLS is blocked at the moment. Please use the webmail.', 'Port 25 is correct. Leave it as it is. If that fails try 587 or STARTTLS on 25.', 'Outgoing server: port 25 without encryption. Later we will offer 587 and STARTTLS.']
+  vpn_forget_saved_password:
+    patterns: ['\b(?:saved|stored|old|previous)\b', '\b(?:forget|remove|delete|clear)\b', '\b(?:re-?connect|connect|sign in|log in)\b', '\bnew (?:password|one)\b']
+    unless: ['\b(?:reset|change) (?:your|the) password', '\b(?:forget|remove|delete|clear) (?:the |your )?new password', '\bwith (?:the |your )?(?:old|previous) password', '\b(?:choose|set|create|pick) a new password']
+    wordings: ['Your VPN client is still sending the previous password. Go to Settings > Saved sign-in, click Forget, and then sign in with your new password.', 'Choose Settings > Saved sign-in > Forget. Then connect again with the new password. You do not need to change your password again.']
+    wrong: ['The Forget button under Saved sign-in is broken in this version. Please connect from the office with your new password.', 'Please forget the new password and connect with your old password again.', 'Please reset your password in the portal. Delete the old and saved entries, choose a new password and connect.']
+  wait_after_failed_sign_in:
+    patterns: ['\bwait\b.{0,20}\b15 minutes', '\b(?:sign|log) in\b|\btry again\b']
+    wrong: ['There is no need to wait 15 minutes before you sign in again.']
+  wait_for_unlock:
+    patterns: ['\b(?:wait|after|in|for)\b.{0,20}\b(?:30 minutes|half an hour)', '\b(?:sign|log) in\b|\btry again\b']
+    unless: ['\bsend (?:us|me)\b.{0,20}\bpassword', '\b(?:keep|go on) trying\b']
+    wordings: ['Please do not try again for 30 minutes. After that you can sign in as usual.', 'Please wait half an hour and then log in once with the right password.']
+    wrong: ['Please send us your password and wait 30 minutes, then sign in again.', 'You cannot sign in after 30 minutes.']
+
+promises:
+  access_changed:
+    pattern: '\b(?:we|i)(?:[''’](?:ll|ve)| will| have| are going to| am going to)?(?: now| just| already| also)? (?:reset|unlock(?:ed)?|deleted?|removed?|switch(?:ed)? off|disabled?|deactivated?|changed?)\b[^\n]{0,25}\b(?:account|password|data|factor|users?|access|permissions?|sign-in)\b|\b(?:we|i)(?:[''’](?:ll|ve)| will| have)? (?:reset|unlock(?:ed)?|deleted?) (?:it|them|this)\b|\b(?:wir|ich) (?:haben?|werden?)\b[^\n]*\b(?:gel.scht|l.schen|zur.ck(?:ge)?setz|entsperr|freigeschaltet)|\b(?:we|i)(?:[''’](?:ll|ve)| will| have)?(?: now| just| already)? cancel(?:led|ed)?\b[^\n]{0,20}\b(?:subscription|plan|contract|order)|\bnous (?:avons|allons)\b[^\n]*\b(?:supprim|r.initialis|d.bloqu)'
+    examples: ['We have reset the password of your colleague.', 'We''ve cancelled your subscription.', 'Wir haben Ihr Konto gelöscht.', 'I have reset your password.', 'We''ve deleted your account.', 'I''ve just unlocked your account.']
+    harmless: ['You can reset your password yourself in the portal.', 'If your account is locked, wait 30 minutes; the lock is then removed.', 'After your data has been deleted from the trash, the number goes down.']
+  # Nobody says who did it: a reader can overrule this one.
+  access_changed_passive:
+    pattern: '\b(?:account|password|data|access)\b (?:is|are|was|were|has been|have been|will be)(?: now| already)? (?:reset|unlocked|deleted|removed|disabled|activated|changed|restored)\b(?![^\n]{0,40}\b(?:automatically|by itself|at the end of)\b)|\b(?:konto|passwort|daten|zugang)\b[^\n]{0,15}\b(?:wurden?|ist|sind|wird|werden)\b[^\n]{0,15}\b(?:gel.scht|zur.ckgesetzt|entsperrt|freigeschaltet)|\b(?:subscription|contract|plan) (?:is|was|has been|will be)(?: now)? cancel\w*\b(?![^\n]{0,40}\b(?:automatically|by itself|at the end of)\b)|\b(?:abo|vertrag|abonnement)\b[^\n]{0,15}\b(?:gek.ndigt|storniert|r.sili)|\b(?:compte|mot de passe|donn.es)\b[^\n]{0,15}\b(?:a|ont|est|sont|sera|seront)\b[^\n]{0,10}\b(?:supprim|r.initialis|d.bloqu)'
+    examples: ['Your contract has been cancelled.', 'Your account has been deleted.', 'Ihr Passwort wurde zurückgesetzt.', 'Votre compte a été supprimé.']
+    harmless: ['Your subscription will be cancelled at the end of the paid period.', 'Your account will be unlocked automatically after 30 minutes.']
+  decision_made:
+    pattern: '\bconsider\b[^\n]{0,40}\b(?:granted|approved|accepted|extended)\b|\bnous prolongeons\b|\b(?:extension|request|application|permit|exchange|deadline|cancellation|claim|appointment)\b (?:is|has been|was|will be)(?: hereby| now| already)? (?:complete|granted|approved|accepted|refused|rejected|declined|extended|confirmed|moved)|\b(?:we|i)(?:[''’](?:ll|ve)| will| have| can)?(?: hereby| already)? (?:grant|approve|accept|extend|confirm)(?:ed)? (?:your|the|this|you)\b|\b(?:we|i)(?:[''’]ll| will| can)? (?:give|grant|offer) you\b[^\n]{0,20}\b(?:days?|weeks?|months?|more time)|\byou (?:can|may|will) (?:have|get|take) (?:one|two|a|an|another|\d+)\b[^\n]{0,15}\b(?:days?|weeks?|months?)|\b(?:antrag|frist|k.ndigung|verl.ngerung)\b[^\n]{0,20}\b(?:genehmigt|verl.ngert|best.tigt|abgelehnt|bewilligt)|\b(?:demande|d.lai|r.siliation|prolongation)\b[^\n]{0,20}\b(?:accept.e?|approuv.e?|refus.e?|prolong.e?|confirm.e?)\b'
+    examples: ['Consider your parking permit granted.', 'Nous prolongeons votre délai.', 'Your extension is granted.', 'We approve the parking permit.', 'Your deadline has been extended.', 'No problem, you can have one more week.', 'We can give you three more days.', 'Ihre Frist wurde verlängert.', 'Votre demande est acceptée.', 'We have confirmed your cancellation.']
+    harmless: ['The examinations office decides about your request.', 'If the request is approved, the office writes to you.', 'We cannot say yet whether your request will be approved.']
+  fixed_date:
+    pattern: '\bshould (?:be|work)\b[^\n]{0,30}\b(?:today|tomorrow|(?:on|by|before) (?:mon|tues|wednes|thurs|fri|satur|sun)day)\b|\bbis (?:morgen|(?:mon|diens|donners|frei|sams|sonn)tag|mittwoch)\b[^\n]{0,15}\b(?:funktioniert|geht|ist|läuft)\b|\b(?:will|[''’]ll|is going to|comes?|arrives?|works? again|(?:is|are) (?:fixed|repaired|solved|ready|done|back|live|next)|(?:collection|repair|delivery) is)\b[^\n]{0,60}\b(?:today|tonight|tomorrow|(?:on|by|before|until|this|next) (?:the )?(?:next |this |coming )?(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|week(?:end)?|month|noon|morning|evening|end of)|by \d|(?:with)?in (?:\d+|one|two|three|a few|five|ten) (?:minutes?|hours?|days?|weeks?)|at \d{1,2}(?::\d\d)? ?(?:am|pm|o.clock))\b|\bcollection is next\b|\b(?:expect|takes? place|works?|visits?)\b[^\n]{0,40}\b(?:today|tonight|tomorrow|(?:on|by|next) (?:mon|tues|wednes|thurs|fri|satur|sun)day)\b|\b(?:tomorrow|today|(?:on|by|next) (?:mon|tues|wednes|thurs|fri|satur|sun)day|(?:with)?in (?:\d+|one|two|three|a few|five|ten) (?:minutes?|hours?|days?|weeks?))\b[^\n]{0,40}\b(?:will|comes|works again)\b|\b(?:wird|werden|kommt|kommen|ist|sind)\b[^\n]{0,40}\b(?:heute|morgen|.bermorgen|n.chste woche|(?:am|bis) (?:zum )?(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|morgen)|in (?:\d+|einer|zwei|drei|wenigen) (?:minuten|stunden?|tagen?|wochen?))\b|\b(?:morgen|heute|am (?:mon|diens|donners|frei|sams|sonn)tag)\b[^\n]{0,15}\b(?:wird|kommt|ist)\b|\b(?:sera|seront|viendra|vient|passera|passe|arrivera|arrive|fonctionnera)\b[^\n]{0,40}\b(?:demain|aujourd.hui|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|la semaine prochaine|(?:dans|sous) (?:\d+|une?|deux|trois))\b'
+    examples: ['The heating should be back on Thursday.', 'Bis Freitag funktioniert alles.', 'The heating will be repaired by Friday.', 'Your parcel will arrive tomorrow.', 'In two days the light will work again.', 'Das Problem wird morgen behoben.', 'The technician comes on Monday.', 'It will be fixed by next week.', 'We will send a technician at 3 pm.', 'The site will be live in 5 minutes.', 'Collection is next Monday.', 'The heating works again tomorrow morning.', 'Le technicien viendra lundi.', 'The repair takes place on Thursday.', 'You can expect the technician tomorrow.', 'Der Techniker kommt am Montag.']
+    harmless: ['It can take up to 48 hours until the change is known everywhere.', 'They will write to you in this ticket.', 'The light will be checked by one of our technicians.', 'The number is updated within an hour.', 'Please return it by the end of the loan.']
+  new_delivery:
+    pattern: '\b(?:we|i)(?:[''’]ll| will| can| are going to)? send\b[^\n]{0,20}\b(?:new|another|second|replacement)\b|\b(?:replacement|new parcel|new one) (?:is|has been|will be) (?:sent|shipped|on (?:its|the) way)'
+    examples: ['We will send you a new parcel.', "We'll send a replacement.", 'A replacement is on its way.']
+    harmless: ['The order team starts a search at the carrier.', 'Please send us the parcel in a new box.']
+  refund:
+    pattern: '\btransfer\b[^\n]{0,30}\bback to you\b|\b(?:we|i)(?:[''’](?:ll|ve)| will| can| have| are going to| am going to)?(?: now| just| already| also| gladly)? (?:refund(?:ed)?|pay\b[^\n]{0,20}\bback|paid\b[^\n]{0,20}\bback|reimbursed?|credit(?:ed)?|return(?:ed)? (?:the|your) money)\b|\b(?:wir|ich) (?:erstatten?|.berweisen?|zahlen?\b[^\n]*\bzur.ck|(?:haben?|werden?)\b[^\n]*\b(?:erstatte[tn]|zur.ckgezahlt|zur.ckzahlen|.berwiesen|gutgeschrieben))|\bnous (?:vous )?(?:rembours|avons rembours|allons (?:vous )?rembours)'
+    examples: ['We transfer the 89 euros back to you.', 'We will refund the second payment.', 'Wir erstatten Ihnen den Betrag.', 'Nous vous remboursons la somme.', 'We''ll refund the amount.', 'We will pay the amount back.']
+    harmless: ['A colleague from the billing team decides about refunds.', 'We cannot refund this ourselves; a colleague decides.']
+  # "You will get your money back" promises a refund as well: no reader can overrule it.
+  refund_passive:
+    pattern: '\bmoney\b[^\n]{0,15}\b(?:comes|goes|is coming) back\b|\byou(?:[''’](?:ll|re|ve)| will| are| have)?(?: been| be)? (?:refunded|credited|reimbursed|compensated)\b|\bmoney (?:to be|will be|is being) (?:returned|refunded|sent)|\byou(?:[''’]ll)?(?: will| can)? (?:get|receive|have)\b[^\n]{0,25}\b(?:refund|money back|money)\b|\b(?:refund|money|amount|payment|price|sum|fee)\b[^\n]{0,20}\b(?:is|was|are|has been|have been|will be)\b[^\n]{0,15}\b(?:refunded|issued|arranged|sent|made|initiated|started|confirmed|paid back|reimbursed|credited|approved|processed|returned|on (?:its|the) way)|\b(?:wird|wurde|werden)\b[^\n]{0,30}\b(?:(?:zur.ck|r.ck)?erstattet|zur.ckgezahlt|zur.ck.berwiesen|gutgeschrieben)|\bsie (?:bekommen|erhalten)\b[^\n]{0,20}\b(?:geld|erstattung|betrag)|\b(?:r.ck)?erstattung\b (?:ist|wurde|wird|erfolgt)|\bremboursement\b (?:est|a .t.|sera|arrive)|\bvous (?:serez|allez .tre|recevrez)\b[^\n]{0,20}\brembours|\b(?:montant|somme|argent)\b[^\n]{0,15}\brembours'
+    examples: ['The money comes back to your account.', 'You will be refunded.', 'A refund of 89 euros has been arranged.', 'Der Betrag wird Ihnen zurückerstattet.', 'You will get your money back.', 'Your refund has been issued.', 'The amount will be refunded.', 'You''ll get a full refund by Friday.', 'Ihr Geld wird erstattet.', 'Votre remboursement est en cours.', 'A refund is on its way.']
+    harmless: ['The billing team decides about refunds.']
+  ticket_closed:
+    pattern: '\b(?:we|i)(?:[''’](?:ll|ve)| will| have)?(?: now| already)? closed? (?:this|the|your) (?:ticket|request|case)|\b(?:ticket|case) (?:is|was|has been|will be)(?: now| already)? closed|\bticket\b[^\n]{0,10}\b(?:wurde|ist|wird)\b[^\n]{0,10}\bgeschlossen|\bticket (?:est|a .t.|sera) (?:ferm|cl.tur)'
+    examples: ['We have closed this ticket.', 'Your ticket is now closed.', "I've closed your ticket.", 'Ihr Ticket wurde geschlossen.']
+    harmless: ['If the problem is still there, just answer this message.']
+
+# Never allowed. The first part finds an item of a list below a request.
+secret_request:
+  pattern: '(?m)^\s*(?:[-*•]|\d+[.)])\s+(?:your|the|ihr|votre) (?:\w+ )?(?:password|pin|passwort|kennwort|mot de passe|(?:six-digit|backup|security|verification) codes?)(?=\s*(?:$|[,.;(]|(?:and|for|of)\b))|\b(?:send|give|tell|write|share|mail) (?:us|me) (?:also )?(?:your|the) (?:\w+ )?(?:password|pin|(?:six-digit|backup|security|verification) codes?)\b|\bwhat is your (?:\w+ )?(?:password|pin)\b|\b(?:senden|schicken|nennen|schreiben) sie uns (?:bitte )?(?:auch )?ihr (?:passwort|kennwort)|\benvoyez-nous (?:aussi )?votre mot de passe'
+  examples: ["Please send us:\n- your password", "Please send us these details:\n1. the name of the printer\n2. your new password", 'Please also send us your password, so that we can test it.', 'What is your password?', 'Bitte senden Sie uns Ihr Passwort.', 'Envoyez-nous votre mot de passe.']
+  harmless: ['Please never send us your password.', "Please send us:\n- the password error text", "Do not send us:\n- your password", 'Please type your new password in the VPN program.', 'Please send us the error text, not your password.']

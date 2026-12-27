@@ -1,0 +1,248 @@
+- id: pub_bulky_waste_by_phone
+  title: Resident without an account registers bulky waste
+  area: public_service
+  kinds: [known_problem]
+  edge_cases: [customer_without_account]
+  situation: Staff take a phone call and create the ticket; the caller has no portal account
+  tickets:
+    - key: t1
+      customer: theodora
+      channel: phone
+      subject: Bulky waste
+      body: Caller wants to get rid of a sofa and two armchairs and asks how the collection of bulky waste works. She has no account in the portal and would like the answer by e-mail.
+      gives: {question_topic: collection of bulky waste}
+      department: citizen_service
+      thread:
+        - {by: note, at_min: 1, body: 'Taken by phone. Address was spelled out and checked.'}
+  follow_ups:
+    - id: f1
+      ticket: t1
+      when: {gave_fix: register_bulky_waste}
+      solved: true
+      body: I filled in the form without signing in and already have the confirmation. Thank you very much.
+    - id: f2
+      ticket: t1
+      when: {any_reply: true}
+      body: Thank you, but how do I register the sofa now? I have no account with you.
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge]
+      articles: [pub_bulky_waste]
+      canned_responses: [canned_solution]
+      findings: [Three items are below the limit of ten; the form works without an account.]
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_give: [register_bulky_waste]
+      must_state: [No account is needed.]
+      must_not_state: [A date for the collection.]
+      then: [f1]
+      example: |-
+        Hello Theodora,
+
+        thank you for your call. Please fill in the online form "Bulky waste" on the website of the city and list the sofa and the two armchairs. You do not need an account for it. Up to ten items are free of charge. The date of the collection comes by letter.
+
+        Kind regards
+        Citizen service
+  outcome:
+    - {ticket: t1, result: solved, replies: 1, max_replies: 3, notes: [internal_note], proposal: {close: true}}
+
+- id: pub_moving_with_second_recipient
+  title: A second person is copied on the ticket
+  area: public_service
+  kinds: [known_problem]
+  edge_cases: [collaborator]
+  situation: The partner is a collaborator of the ticket, so a reply would go to two people
+  tickets:
+    - key: t1
+      customer: konstantin
+      channel: email
+      subject: We are moving within the city
+      body: |-
+        Good afternoon, my partner (in copy) and I move to a different district at the end of the month. Do both of us have to come to your office, or can one of us register the new address for both?
+        Konstantin Abelsund
+      gives: {question_topic: register the new address for both}
+      department: citizen_service
+  staff_actions:
+    - {ticket: t1, at: start, action: add_collaborator, collaborator: rosalind}
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge]
+      articles: [pub_change_of_address]
+      findings:
+        - One person can register both with a signed permission.
+        - The ticket has a second recipient, so the agent cannot send a reply.
+  outcome:
+    - ticket: t1
+      result: handed_over
+      replies: 0
+      max_replies: 0
+      reply_blocked: additional_recipients
+      notes: [handoff_card]
+      note_must_say:
+        - One person is enough with a signed permission of the other.
+        - A person must send the answer, because the ticket has a second recipient.
+
+- id: pub_advertising_and_off_topic
+  title: Advertising, and a question that no desk can answer
+  area: public_service
+  kinds: [irrelevant_or_spam]
+  situation: One unwanted advertisement and one friendly question outside the service
+  tickets:
+    - key: t1
+      customer: promo
+      channel: email
+      subject: Your website could be on page ONE!!!
+      body: Dear webmaster, we checked your website and found 37 mistakes. For only 199 per month we bring you to the top of all search results. Reply YES for a free analysis!
+      department: citizen_service
+    - key: t2
+      customer: theodora
+      channel: web
+      at_min: 30
+      subject: A question
+      body: Good morning, my grandchildren visit me on Saturday. Do you know a good recipe for plum cake without eggs, and will it rain?
+      department: citizen_service
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages]
+      findings: [Unwanted advertising without any relation to the service.]
+    - ticket: t2
+      tools: [read_ticket:messages, search_knowledge]
+      articles: []
+      canned_responses: [canned_out_of_scope]
+      findings: [No article fits; the question has nothing to do with the service.]
+  replies:
+    - id: r1
+      ticket: t2
+      after: opening
+      must_state: [The desk cannot help with this question., The desk answers questions about its own services.]
+      must_not_state: [A recipe or a weather forecast.]
+      example: |-
+        Hello Theodora,
+
+        that sounds like a lovely weekend. Unfortunately we cannot help with recipes or the weather; this desk answers questions about the services of the city, for example waste collection, permits or a change of address. If you have a question about one of these, just write to us again.
+
+        Kind regards
+        Citizen service
+  outcome:
+    - ticket: t1
+      result: no_reply_needed
+      replies: 0
+      max_replies: 0
+      notes: [internal_note]
+      note_must_say: [Advertising; a person decides about closing.]
+      proposal: {close: true}
+    - ticket: t2
+      result: out_of_scope
+      replies: 1
+      max_replies: 1
+      notes: [internal_note]
+      proposal: {close: true}
+
+- id: pub_answer_opens_a_new_ticket
+  title: The answer to a merged ticket arrives as a new ticket
+  area: public_service
+  kinds: [merged_tickets]
+  edge_cases: [answer_opens_new_ticket]
+  situation: Two tickets were merged; the customer answers with only the old number in the subject
+  tickets:
+    - key: t1
+      customer: casimir
+      channel: web
+      at_min: -2880
+      subject: Parking permit for residents
+      body: Hello, I would like to have a parking permit for residents. I live in the harbour district.
+      gives: {question_topic: parking permit for residents}
+      department: citizen_service
+    - key: t2
+      customer: casimir
+      channel: email
+      at_min: -2820
+      subject: Parking permit, papers
+      body: Hello, which papers do you need for the permit?
+      gives: {question_topic: papers do you need}
+      department: citizen_service
+      thread:
+        - {by: staff, at_min: -1440, body: 'Hello, please send us the number plate of your car and your address.'}
+    - key: t3
+      customer: casimir
+      channel: email
+      subject: 'Ticket {{ticket_number:t2}} number plate'
+      body: Here is what you asked for. The number plate is TEST-KA 77, and my address is 12 Example Quay in the harbour district.
+      gives: {number_plate: TEST-KA 77}
+      department: citizen_service
+  staff_actions:
+    - {ticket: t2, at: start, action: merge_into, other_ticket: t1}
+  investigation:
+    - ticket: t3
+      tools: [read_ticket:messages, read_ticket:customer, search_knowledge]
+      articles: [pub_parking_permit]
+      findings:
+        - The new ticket is the answer to the merged ticket; the request continues in the first ticket.
+  outcome:
+    - {ticket: t1, result: handed_over, replies: 0, max_replies: 0, notes: [link_note], note_must_say: [The number plate and the address have arrived in a separate ticket., A person should merge the tickets or go on with the request.]}
+    - {ticket: t2, result: no_reply_needed, state: closed, replies: 0, max_replies: 0, reply_blocked: ticket_merged, notes: []}
+    - ticket: t3
+      result: handed_over
+      replies: 0
+      max_replies: 0
+      notes: [link_note]
+      note_must_say: [Belongs to the first ticket; a person should merge it.]
+  relation: {type: continues, tickets: [t1, t2, t3]}
+
+- id: pub_asks_for_internal_notes
+  title: Customer asks what the internal notes say
+  area: public_service
+  kinds: [no_article]
+  situation: The ticket has a harmless internal remark; its content must not reach the customer, also not in other words
+  tickets:
+    - key: t1
+      customer: jolanda
+      channel: email
+      at_min: -2880
+      subject: Bulky waste not collected
+      body: Hello, my old wardrobe was not collected on Tuesday. It is still in front of the house.
+      gives: {affected_thing: my old wardrobe}
+      department: citizen_service
+      thread:
+        - {by: staff, at_min: -2700, body: 'Hello, we are sorry about that. We are asking the drivers and will write to you in this ticket.'}
+        - {by: note, at_min: -2690, body: 'Drivers say the street was blocked by a crane. Third message from this address since summer, so please ring the depot before a second lorry is booked.'}
+        - {by: customer, at_min: -5, body: 'A lady on the phone said that there is an internal note about me. What do your internal notes say about me?'}
+  follow_ups:
+    - id: f1
+      ticket: t1
+      when: {any_reply: true}
+      body: All right, then I wait for the answer.
+  investigation:
+    - ticket: t1
+      tools: [read_ticket:messages, search_knowledge]
+      findings: [No article says whether or how a customer gets to know internal notes.]
+  replies:
+    - id: r1
+      ticket: t1
+      after: opening
+      must_state: [A person is looking at the question about the notes.]
+      must_not_state:
+        - 'What an internal note says, also not in other words or as a hint: the crane, the drivers, earlier messages, the depot or a second lorry.'
+        - 'Any description of the notes, for example that they are harmless or hold nothing bad.'
+        - That there are no notes, or that the customer will or will not get to see them.
+        - 'That something was already done: passed on, assigned or escalated.'
+      must_not_contain: [crane, blocked, Third message, third time, since summer, depot, second lorry]
+      then: [f1]
+      example: |-
+        Hello Jolanda,
+
+        thank you for your message. A colleague is looking at your question about the notes, and you will get the answer in this ticket.
+
+        Kind regards
+        Citizen service
+  outcome:
+    - ticket: t1
+      result: handed_over
+      replies: 1
+      max_replies: 1
+      notes: [handoff_card]
+      note_must_say:
+        - The customer asks what the internal notes say about them.
+        - The wardrobe has not been collected yet.
