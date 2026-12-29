@@ -65,15 +65,18 @@ the ticket over with a note, and shows a draft in the chat if you ask.
 
 ## What the tour shows
 
+The first three scenes show an engineer's usual work: a new ticket, triage, then what triage recommends (reply with the
+solution, ask the customer, or hand over to second level).
+
 | Scene | What is new in it |
 | --- | --- |
+| `solve` | The usual way. `/ticket-triage` recommends to check the attached log and asks first; then the file, a search in it, the answer from an article, approve and send, ask for the state, write a note |
+| `corrected` | Triage recommends to ask the customer and lists what is missing; reject a reply and get a better one |
+| `triage` | Everything is known, but no article helps: triage recommends the second level. Form fields, groups and priorities by name, workflow `ticket-l1-l2-handoff` |
 | `find` | Count tickets by status, list, filter by date and owner, find one by its description |
-| `solve` | Read a log file, search in it, answer from an article, approve and send, ask for the state, write a note |
 | `comments` | Whole history of a ticket, find a colleague's comment, when it is due |
-| `corrected` | Ask a customer for missing facts, reject a reply and get a better one |
 | `twice` | Other tickets of a customer, probable duplicate, merged tickets, number of people who get a reply |
-| `draft` | Workflow `ticket-reply-draft`: a draft as an internal note |
-| `triage` | Form fields of the customer; groups and priorities by name; workflows `ticket-triage` and `ticket-l1-l2-handoff` |
+| `draft` | Find an article although the customer uses other words; workflow `ticket-reply-draft`: a draft as an internal note |
 | `refund` | Stop topic: no reply, hand-over to a person |
 | `hidden` | The command `/mcp__saf__discuss_ticket`; a message with orders for the AI: reported, not followed. Then a note on another ticket: refused, because the chat writes only on the open ticket |
 | `outdated` | The customer writes while a reply waits: the old reply is not sent. Then the hand-over to a colleague as a note |
