@@ -1,4 +1,4 @@
-"""Issue #28: the connector says when it could not read the whole ticket (adapter API 1.5)."""
+"""The connector says when it could not read the whole ticket (adapter API 1.5)."""
 
 from __future__ import annotations
 
@@ -82,7 +82,7 @@ def test_the_model_gets_the_same_with_every_setting() -> None:
 def test_a_long_ticket_is_trimmed_only_from_the_shown_messages(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Trimming all 2,000 took half a minute (measured in #28)."""
+    """Trimming all 2,000 took half a minute (measured)."""
     given: list[CanonicalTicketBundle] = []
 
     def trim(bundle: CanonicalTicketBundle) -> CanonicalTicketBundle:

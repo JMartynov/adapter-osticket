@@ -1,4 +1,4 @@
-"""Finding and counting tickets: what osTicket and the emulator must answer alike (OT-05).
+"""Finding and counting tickets: what osTicket and the emulator must answer alike.
 
 What only a real osTicket can show (rights of an account, time limit, places) is in
 ``tests/stand/bridge/test_search.py``."""

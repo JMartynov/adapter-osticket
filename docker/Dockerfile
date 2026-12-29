@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# One image for every osTicket version (T-07). Values come from versions.toml through stand.py.
+# One image for every osTicket version. Values come from versions.toml through stand.py.
 # osTicket's code is downloaded while building, checked by SHA-256 and never changed or committed.
 ARG PHP_IMAGE
 ARG MAILPIT_IMAGE

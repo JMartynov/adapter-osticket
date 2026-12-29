@@ -1,4 +1,4 @@
-"""T-09: which other end is the emulator, and which settings are refused before any request."""
+"""Which other end is the emulator, and which settings are refused before any request."""
 
 from __future__ import annotations
 
@@ -348,7 +348,7 @@ def test_without_a_configured_id_nothing_more_is_asked(
 
 
 def test_the_variable_of_the_action_key_is_named(keys: None) -> None:
-    """The core asks for it, so that its MCP server refuses to start with the key (core #112)."""
+    """The core asks for it, so that its MCP server refuses to start with the key."""
     assert create_adapter({}).sending_key_variables() == ("OSTICKET_ACTION_KEY",)
     renamed = live(LOCAL, action_key_env="MY_ACTION_KEY")
     assert renamed.sending_key_variables() == ("MY_ACTION_KEY", "OSTICKET_ACTION_KEY")

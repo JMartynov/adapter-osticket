@@ -1,4 +1,4 @@
-"""T-09 on a real osTicket: the connector as a customer would configure it, over HTTP, with the
+"""On a real osTicket: the connector as a customer would configure it, over HTTP, with the
 real plugin. The emulator runs the same tests without Docker in the folder above."""
 
 from __future__ import annotations
@@ -275,7 +275,7 @@ def test_fields_that_are_not_sent_are_counted(
 
 def test_a_field_edited_by_staff_makes_an_older_version_stale(bridge: Bridge, run: Run) -> None:
     """The core checks form fields when a reply is drafted, not again before it is sent. So the
-    version, which an approval is bound to, must change with a field (core #177)."""
+    version, which an approval is bound to, must change with a field."""
     ticket = run.ticket(fields={"product_version": "2026.1"})
     adapter = connect(bridge)
     before = go(adapter.get_ticket_bundle(str(ticket)))

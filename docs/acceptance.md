@@ -1,6 +1,6 @@
 # Acceptance run on the emulator
 
-_OT-02, issue #4. Three ways: without a model, with a scripted model through Claude Code and the MCP server, and with
+_Three ways: without a model, with a scripted model through Claude Code and the MCP server, and with
 real Claude. Real Claude has played cases on the emulator; each run writes its own report, and **not all
 cases have passed with it yet**._
 
@@ -85,8 +85,7 @@ service are not in it.
 **What Claude is told** is in `acceptance/prompts.py`: the same words for every ticket, without a hint at what is expected.
 A ticket on which no reply is right gets the same text as every new ticket.
 
-**Hand-over.** When a person must take over, Claude first prepares a short reply for approval and then writes the note
-(core #183). On a stop topic, a suspected hidden instruction or advertising the note stays alone. The words in the prompt
+**Hand-over.** When a person must take over, Claude first prepares a short reply for approval and then writes the note. On a stop topic, a suspected hidden instruction or advertising the note stays alone. The words in the prompt
 are the server's own; a test keeps them the same. So the run cannot show whether the server's instructions alone are enough. If reply and note are written together and the customer does not write
 again, there is no further session for the notes. The second reader sees the notes of all sessions on the ticket.
 
@@ -213,7 +212,7 @@ and one case through Claude Code. All cases with `--claude` are a CI job of thei
 - **Nothing about what Claude would do.** The answers are the examples of the ticket set, also with `--claude`. The
   script knows the right article and searches with its title; whether a model would find it is not shown.
 - The core's approval by a person is not shown: a script approves, which the core allows only on an emulator.
-- **Nothing about a real osTicket.** That is issue #5.
+- **Nothing about a real osTicket.** The runs with `--docker` show that.
 - **No test endpoint for two things:** deleting a ticket and marking a message as automatic. The run does both directly in
   the emulator's store. The endpoint for a second recipient is in the bridge's contract, but not yet in the emulator.
 - The run follows the expected path. A possible extra message of the customer is listed as "not played".
@@ -222,9 +221,3 @@ and one case through Claude Code. All cases with `--claude` are a CI job of thei
   reader has found nothing.
 - Two tickets on which neither a reply nor a note is expected (`t2` of `fac_broken_door_merged` and of
   `pub_answer_opens_a_new_ticket`) get no session of their own.
-
-## Next parts
-
-| Part | Waits for |
-| --- | --- |
-| Start with finding the ticket | OT-05, issue #13 |

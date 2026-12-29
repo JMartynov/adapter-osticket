@@ -1,4 +1,4 @@
-"""Entries nobody wrote by hand, on a real osTicket (#38): mails by their headers, and the canned
+"""Entries nobody wrote by hand, on a real osTicket: mails by their headers, and the canned
 response that a ticket filter sends."""
 
 from __future__ import annotations

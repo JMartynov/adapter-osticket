@@ -1,5 +1,5 @@
 """Several emulators on one file, as in real use: the MCP server prepares, the approver's command
-sends (core #117)."""
+sends."""
 
 from __future__ import annotations
 

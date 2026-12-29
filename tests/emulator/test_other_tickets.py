@@ -1,4 +1,4 @@
-"""Core #103: the customer's other tickets, asked through the core's MCP server."""
+"""The customer's other tickets, asked through the core's MCP server."""
 
 from __future__ import annotations
 

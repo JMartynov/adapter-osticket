@@ -1,4 +1,4 @@
-"""T-09: customer replies are off by default. Prepared with the reading key, approved and sent with
+"""Customer replies are off by default. Prepared with the reading key, approved and sent with
 the action key; the token both get binds recipient, sender and subject (core ADR-013)."""
 
 from __future__ import annotations
@@ -100,7 +100,7 @@ def test_preparing_sees_no_address_but_the_subject_and_the_same_token() -> None:
     for name in ("thread_ref", "recipient_ref", "version_token", "context_token"):
         assert getattr(prepared, name) == getattr(approved, name)
     assert prepared.after_message_ref == approved.after_message_ref
-    # The approver compares it with osTicket's pages, which do not show the id (core #117).
+    # The approver compares it with osTicket's pages, which do not show the id.
     assert prepared.number == approved.number == w.row["number"] != w.ticket
     assert prepared.is_test_target and approved.is_test_target
 

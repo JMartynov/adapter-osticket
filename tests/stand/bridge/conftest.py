@@ -1,4 +1,4 @@
-"""One stand with the plugin for all tests in this folder (T-08).
+"""One stand with the plugin for all tests in this folder.
 
 ``python docker/stand.py bridge <version>`` starts and removes it. With ``OST_REUSE=1`` a stand
 that runs already is used and left running, which is quicker while working on the plugin.

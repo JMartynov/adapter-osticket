@@ -1,4 +1,4 @@
-"""A real osTicket in Docker as the helpdesk of a run (OT-03): unmodified, with the plugin.
+"""A real osTicket in Docker as the helpdesk of a run: unmodified, with the plugin.
 
 ``DockerHelpdesk`` is one started stand for the whole run, ``DockerStand`` the part of one case on
 it. Everything stays on this computer: the ports are bound to 127.0.0.1 and Mailpit catches all

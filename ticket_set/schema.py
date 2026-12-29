@@ -1,4 +1,4 @@
-"""Schema of the osTicket ticket set (OT-01). Meaning of the fields: docs/ticket-set.md."""
+"""Schema of the osTicket ticket set. Meaning of the fields: docs/ticket-set.md."""
 
 from __future__ import annotations
 

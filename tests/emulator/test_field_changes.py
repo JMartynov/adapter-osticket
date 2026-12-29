@@ -1,4 +1,4 @@
-"""T-09: field changes are built and off. Both switches, both keys, all or nothing."""
+"""Field changes are built and off. Both switches, both keys, all or nothing."""
 
 from __future__ import annotations
 

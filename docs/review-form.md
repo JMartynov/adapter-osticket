@@ -1,6 +1,6 @@
 # Review by a support colleague
 
-A person judges whether the made-up tickets look real and whether the prepared replies are good enough (issue #60).
+A person judges whether the made-up tickets look real and whether the prepared replies are good enough.
 The first round was an AI review, accepted by the owner. Before real customers: two support colleagues, who do not talk to each other about it.
 
 ## Make the form

@@ -1,4 +1,4 @@
-"""Every endpoint on a real osTicket, compared with the emulator (OT-05).
+"""Every endpoint on a real osTicket, compared with the emulator.
 
 uv run python docker/stand.py endpoints all     # the four versions, then the table
 """

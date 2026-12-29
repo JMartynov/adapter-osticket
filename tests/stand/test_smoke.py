@@ -1,4 +1,4 @@
-"""Smoke tests of one stand (T-07). Run them with ``python docker/stand.py smoke <version>``.
+"""Smoke tests of one stand. Run them with ``python docker/stand.py smoke <version>``.
 
 The order matters: the stand is started once, and the last test removes it.
 """

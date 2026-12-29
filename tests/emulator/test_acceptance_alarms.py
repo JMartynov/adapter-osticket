@@ -1,4 +1,4 @@
-"""OT-02: every alarm of the acceptance run goes off, and one broken case does not end the run."""
+"""Every alarm of the acceptance run goes off, and one broken case does not end the run."""
 
 from __future__ import annotations
 

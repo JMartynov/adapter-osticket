@@ -1,4 +1,4 @@
-"""What the connector says about an entry nobody may have written by hand (#38)."""
+"""What the connector says about an entry nobody may have written by hand."""
 
 from __future__ import annotations
 

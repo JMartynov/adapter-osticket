@@ -1,4 +1,4 @@
-"""OT-05: the connector's ticket search, list and count, against the emulator. That a filter is
+"""The connector's ticket search, list and count, against the emulator. That a filter is
 applied at all is CONF-26; here is what osTicket and the contract add."""
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""One table for the shared endpoint suite: endpoint by target (OT-05).
+"""One table for the shared endpoint suite: endpoint by target.
 
     python docker/results.py      # prints the results of the last runs
 

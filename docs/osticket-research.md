@@ -1,6 +1,6 @@
 # osTicket research: versions, API needs, plugins
 
-_Step 1 of the osTicket track (T-07, T-08, T-09). All sources read on 2026-12-23. The source code statements come from
+_Step 1 of the osTicket track. All sources read on 2026-12-23. The source code statements come from
 reading the four official release archives named below; what was only read and not executed is marked **[read]**, what was
 executed on the Docker stands (`docker/`) in all four versions is marked **[tested]**. Proposals are marked **[proposed]**;
 what could not be found out is called unknown._
@@ -15,7 +15,7 @@ what could not be found out is called unknown._
    cursor and no event log, and most support 1.18 only.
 4. **Recommendation:** no third-party plugin; our own `osticket-ai-bridge` for all versions. A plugin can add HTTP routes
    through osTicket's `api` signal, without changing a core file, in all four versions.
-5. T-08's contract needs changes (section 5): address, text encoding, change cursor, customer replies, attachment
+5. The planned contract needs changes (section 5): address, text encoding, change cursor, customer replies, attachment
    check, version detection.
 
 ## 1. Versions
@@ -112,12 +112,12 @@ four versions**. "In osTicket" names the internal class a plugin can use.
 Facts that shape the bridge:
 
 - **An internal note does not change the ticket's `updated` or `lastupdate`** [tested], so a cursor on `ticket.updated`, as in
-  T-08, would miss notes. The cursor must also look at thread entries and events.
+  the plan, would miss notes. The cursor must also look at thread entries and events.
   Opening a ticket in the staff panel does change `updated`, so it is no version number either [tested].
 - **No emoji** [tested]. osTicket creates its tables with the 3-byte `utf8` character set and removes most emoji, but also `©`,
-  `®` and `«`, and in 1.17.9 and 1.18.5 `°`. Other 4-byte characters become `????`. T-07 and T-08 expect emoji to survive;
+  `®` and `«`, and in 1.17.9 and 1.18.5 `°`. Other 4-byte characters become `????`. The plan expects emoji to survive;
   osTicket itself does not keep them.
-- **The sanitiser is htmLawed**, not HTML Purifier as T-07 says. It removes HTML comments in all four versions, and `data-*`
+- **The sanitiser is htmLawed**, not HTML Purifier as the plan says. It removes HTML comments in all four versions, and `data-*`
   attributes in 1.17.9 and 1.18.5 [tested].
 - **It first decodes `&lt;` and `&gt;`** and then removes unknown tags. A customer's text such as `<server name>`, escaped once,
   vanishes from an HTML note [tested]. A **text** note, escaped once, keeps it exactly in all four versions. Details:
@@ -147,7 +147,7 @@ no API plugin.
 
 **Security advisories**
 
-- **GHSA-62pv-fxm7-m484, named in T-08, could not be found**: "not found" in GitHub's advisory database and in that project.
+- **GHSA-62pv-fxm7-m484, named in the plan, could not be found**: "not found" in GitHub's advisory database and in that project.
   Its content is unknown; the number may be wrong or withdrawn.
 - The same project has [GHSA-7fx5-3c4m-93v7](https://github.com/markus-michalski/osticket-api-endpoints/security/advisories/GHSA-7fx5-3c4m-93v7)
   (medium, 2026-12-12, up to 2.4.0, fixed in 2.5.0): permission gaps, attachments of other objects downloadable, routes
@@ -194,9 +194,9 @@ bound to one agent, native permissions, lock before writing) is a good model for
 ### What `osticket-ai-bridge` must do
 
 One code base for all versions, routes only through the `api` signal, nothing outside its own folder: the read
-endpoints of T-08, internal notes, and later approved replies. No delete, no permission changes.
+endpoints of the plan, internal notes, and later approved replies. No delete, no permission changes.
 
-### Changes to T-08's contract [proposed]
+### Changes to the planned contract [proposed]
 
 1. **Address:** `/api/ai-bridge/v1/…` instead of a script `/api/ai-bridge.php`. Such a script would be a file outside the plugin.
 2. **`GET /health` reports** bridge and contract version, `THIS_VERSION`, PHP version, `test_mode` and a list of

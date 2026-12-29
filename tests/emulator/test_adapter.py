@@ -1,4 +1,4 @@
-"""T-09: reading, notes, attachments, search. Made-up data on the emulator."""
+"""Reading, notes, attachments, search. Made-up data on the emulator."""
 
 from __future__ import annotations
 
@@ -311,7 +311,6 @@ def test_missing_bridge_stores_nothing() -> None:
 def test_html_instead_of_json_is_not_repeated_in_error_or_log(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """EC-09-02."""
     caplog.set_level(logging.DEBUG)
     w = wire(["html_answers"])
     with pytest.raises(ValidationAdapterError) as caught:
@@ -398,7 +397,7 @@ def test_many_files_and_fields_stay_visible_for_the_rules() -> None:
 
 @pytest.mark.parametrize("value", ["4111 1111 1111 1111", "jane.doe@" + "example.test"])
 def test_a_long_field_or_file_name_shows_no_part_of_a_value(value: str) -> None:
-    """Core issue 147: the core cannot recognise half a card number, so nothing is cut here."""
+    """The core cannot recognise half a card number, so nothing is cut here."""
     entry = seed_ticket("x").model_dump(mode="json")["entries"][0]
     for shift in range(len(value) + 2):
         lead = "w" * (MAX_FIELD_CHARS - shift) + " "

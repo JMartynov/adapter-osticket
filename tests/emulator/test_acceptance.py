@@ -1,4 +1,4 @@
-"""OT-02: every case of the ticket set runs on the emulator, and a broken part is noticed."""
+"""Every case of the ticket set runs on the emulator, and a broken part is noticed."""
 
 from __future__ import annotations
 

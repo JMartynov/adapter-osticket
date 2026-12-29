@@ -1,6 +1,6 @@
 # osTicket: complete workflows and the API access they need
 
-_Step 2 of the osTicket track (T-07, T-08, T-09), 2026-12-23. Follows [osticket-research.md](osticket-research.md)
+_Step 2 of the osTicket track, 2026-12-23. Follows [osticket-research.md](osticket-research.md)
 (versions, plugins, first findings). The HTTP contract that results from this document is
 [osticket-ai-bridge/docs/api-contract.md](https://github.com/JMartynov/osticket-ai-bridge/blob/main/docs/api-contract.md)._
 
@@ -202,7 +202,7 @@ The proof comes from outside:
 - **Mailpit:** its own interface lists **every** caught mail. Each must have an expected recipient and reason; an
   automatic answer or a staff alert counts too. Cleanup removes only mails to addresses of the run.
 
-**Requirement for the connector (T-09): a real osTicket is never reported as an emulator.** The Docker stands run real
+**Requirement for the connector: a real osTicket is never reported as an emulator.** The Docker stands run real
 osTicket on `127.0.0.1`. The scripted approver may confirm doubtful wording only on the emulator (owner decision of
 2026-12-23, "simulator only"; ADR-013 in support-agent-core), and it relies on `ReplyContext.connection`.
 
@@ -213,7 +213,7 @@ osTicket on `127.0.0.1`. The scripted approver may confirm doubtful wording only
   `None`, which the core treats as a real helpdesk.
 - `is_test_target` is a separate statement: it can be `True` on a stand, while `emulator` stays `False`.
 
-| Test for T-09 | Expected |
+| Test of the connector | Expected |
 | --- | --- |
 | Connector on its own emulator | `emulator=True` |
 | Real osTicket on `127.0.0.1`, test mode on, test recipient | `emulator=False`; the scripted approver refuses doubtful wording and nothing is sent |
@@ -222,7 +222,7 @@ osTicket on `127.0.0.1`. The scripted approver may confirm doubtful wording only
 
 The second test runs on all four stands.
 
-### Rules for the connector (T-09) from the design review
+### Rules for the connector from the design review
 
 | Rule | Test |
 | --- | --- |
@@ -248,10 +248,9 @@ The second test runs on all four stands.
 | Update of the plugin | Replace the folder; settings stay (E-16). Contract version in the address |
 | Disable, remove | Routes disappear (E-12). Notes and replies stay as normal osTicket entries. The plugin adds no tables or columns |
 
-### W16 Finding tickets and planning work [built for OT-04, not released]
+### W16 Finding tickets and planning work [built, not released]
 
-Added on 2026-12-23 at the owner's request. Tickets: OT-04 (plugin),
-OT-05 (connector and emulator), OT-06 (tests).
+Added on 2026-12-23 at the owner's request.
 
 | Step | Needs | In contract 1.0 | New in contract 1.1 |
 | --- | --- | --- | --- |
@@ -267,7 +266,7 @@ OT-05 (connector and emulator), OT-06 (tests).
 Every endpoint must work on the emulator and on 1.16.6, 1.17.9, 1.18.1 and 1.18.5; one shared suite shows this as a table.
 
 **Experiments:** done, E-22 to E-29 in section 4. The two endpoints are described in the bridge's contract 1.1,
-an open draft (osticket-ai-bridge PR #10). They are `POST` requests that only read, so that no search text gets into the
+an open draft. They are `POST` requests that only read, so that no search text gets into the
 access log of a web server.
 
 ## 3. Needs table
@@ -361,8 +360,8 @@ Only a running osTicket can prove these. They ran on 2026-12-23 on unmodified os
 E-18 to E-21 ran on 1.17.9 and 1.18.1 later the same day; raw results: [evidence](evidence/experiments-18-to-21.json).
 E-22 to E-29 (search and lists, W16) ran in the evening in all four versions, on MariaDB 10.11 (1.16.6, 1.18.1), 11.4 and 11.8;
 queries and raw results: [evidence](evidence/experiments-22-to-29.json). E-23 (one word), E-26 and E-28 were repeated later that
-day with the plugin of osticket-ai-bridge PR #11 (draft), and E-24 was measured again with it. Its tests are in PR #22 of this
-repository (draft), for E-26 `test_an_account_limited_to_assigned_tickets` and `test_a_ticket_that_somebody_else_closed`.
+day with a draft of the plugin, and E-24 was measured again with it. Its tests are in this
+repository, for E-26 `test_an_account_limited_to_assigned_tickets` and `test_a_ticket_that_somebody_else_closed`.
 
 | No. | Check | Changes the design if | Result |
 | --- | --- | --- | --- |

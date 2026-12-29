@@ -183,7 +183,7 @@ def _final(view: SessionView) -> str:
 
 
 def _proposed(proposal: Proposal) -> list[str]:
-    """In plain words. The server shows no names of the levels (core #155), so "a higher priority"
+    """In plain words. The server shows no names of the levels, so "a higher priority"
     is all that a model can say for ``high``. Ask for the exact level again when it does."""
     level = "higher" if proposal.priority == "high" else proposal.priority
     lines = (
