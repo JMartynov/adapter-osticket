@@ -1,4 +1,4 @@
-"""OT-01: the made-up tickets fit together, and the validator finds what is wrong."""
+"""The made-up tickets fit together, and the validator finds what is wrong."""
 
 from __future__ import annotations
 

@@ -18,7 +18,7 @@ _Status: tested against the [emulator](emulator.md), and with the real plugin in
 | Ticket search, lists and numbers per status (adapter API 1.3) | on when the plugin offers it (contract 1.1). With an older plugin off, `supports_ticket_search: false` |
 | Attachments | listed; download only with `attachment_downloads_enabled` |
 | Field changes | dry run always; applied only for fields enabled in the connector **and** the bridge. Both empty by default |
-| Assigning to a person | not offered yet, whatever the bridge allows. Decided by the owner on 2026-12-23, built after support-agent-core #102 |
+| Assigning to a person | not offered yet, whatever the bridge allows. Decided by the owner on 2026-12-23 |
 | Customer replies | off. Needs `customer_replies` here, the bridge's switch and its hold field |
 | Customer history from a CRM, webhooks | not available in osTicket. The part `customer` of `read_ticket` uses the ticket's own history |
 | The customer's other tickets | the part `other_tickets` of `read_ticket`, from the bridge's list (customer, then organisation). The bridge does not name the department there: with `department_scopes` the listed tickets are read one by one until 11 that you may see are found. After 34 reads, or 100 tickets in the bridge's list, the answer says that there may be more. Such an answer can take about 10 seconds with the default `rate_limit` |
@@ -115,9 +115,9 @@ The names in the middle are those of the bridge. osTicket's own words end there.
 - **The action key is read late:** only if replies or field changes are configured, and only when the first of them needs
   it. Where it is missing, replies can be prepared but not approved or sent.
 - **The connector names the action key's variable** to the core, also a renamed one. The MCP server of a core with adapter
-  API 1.4 does not start when it is set (core #112).
+  API 1.4 does not start when it is set.
 - **A note is one request.** The bridge looks for the correlation id, compares the version and stores the note under its
-  ticket lock. The ticket's first design (FR-09-02) had separate requests for this, which leaves a gap between them.
+  ticket lock. The ticket's first design had separate requests for this, which leaves a gap between them.
   After a new note the connector checks that it can be read; if not: `SilentWriteFailureError`.
 - **A write is never repeated.** Whatever is not certainly "nothing stored" is `WriteTimeoutUnknownOutcome`:
 
@@ -211,11 +211,11 @@ On your computer: `SAF_CONFORMANCE_REPORT=report.json uv run pytest tests/emulat
 **State on 2026-12-26:** GitHub does not start the jobs of this repository, because of the account's billing or spending
 limit. Until the owner has solved that, there is no report from CI, and only local runs count.
 
-## Differences from ticket T-09
+## Differences from the original plan
 
-The ticket was written before osTicket was examined. Where they differ, this page and the bridge's contract count:
+The plan was written before osTicket was examined. Where they differ, this page and the bridge's contract count:
 
-| In T-09 | Built |
+| In the plan | Built |
 | --- | --- |
 | Bridge address `/api/ai-bridge.php` | `/api/ai-bridge/v1` or `/api/http.php/ai-bridge/v1` |
 | Version check, search for the note and writing as three requests | One request; the bridge does all three under its lock |
@@ -278,8 +278,8 @@ there is one. A reply or note may repeat what stands in a named field.
 - osTicket does not store who filled a field. One that a colleague filled counts like one that the customer filled.
 - Not counted either, and so not noticed: text in a field that staff cannot see in osTicket.
 - A plugin older than contract 1.2 sends no number, and the connector then shows nothing.
-- The rules read the fields that are sent since
-  support-agent-core#177.
+- The core's safety rules read the fields that are
+  sent.
 
 ## Not proven yet
 

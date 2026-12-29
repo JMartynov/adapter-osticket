@@ -1,4 +1,4 @@
-# One osTicket test stand (T-07). Local tests only. Start it with stand.py, which writes the
+# One osTicket test stand. Local tests only. Start it with stand.py, which writes the
 # variables, among them generated passwords, to docker/.run/<version>.env.
 #
 # Networks: osTicket, database and Mailpit are only in "inside", which has no way out. Docker
@@ -19,7 +19,7 @@ services:
       OST_ADMIN_USER: ${OST_ADMIN_USER}
       OST_ADMIN_PASSWORD: ${OST_ADMIN_PASSWORD}
       OST_DB_PASSWORD: ${OST_DB_PASSWORD}
-      # Read by the bridge's dev-only endpoints (T-08). Never set these outside a test stand.
+      # Read by the bridge's dev-only endpoints. Never set these outside a test stand.
       OSTICKET_TEST_MODE: "1"
       OSTICKET_TEST_KEY: ${OST_BRIDGE_TEST_KEY}
     volumes:

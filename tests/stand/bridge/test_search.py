@@ -1,4 +1,4 @@
-"""Finding and counting tickets on a real osTicket: POST /tickets/search and its numbers (OT-04)."""
+"""Finding and counting tickets on a real osTicket: POST /tickets/search and its numbers."""
 
 # ruff: noqa: S608 - the statements hold only numbers and names made by these tests
 from __future__ import annotations

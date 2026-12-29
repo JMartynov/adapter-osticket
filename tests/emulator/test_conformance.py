@@ -1,4 +1,4 @@
-"""TC-09-01: the core's Conformance Suite, strict, for each osTicket version, with everything
+"""The core's Conformance Suite, strict, for each osTicket version, with everything
 switched off as after installation and with everything switched on."""
 
 from __future__ import annotations

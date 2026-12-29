@@ -1,4 +1,4 @@
-"""T-09: the HTTP client. What is repeated, what is never repeated, and what an answer means."""
+"""The HTTP client. What is repeated, what is never repeated, and what an answer means."""
 
 from __future__ import annotations
 

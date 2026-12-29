@@ -1,4 +1,4 @@
-# ACCEPTANCE TEST ONLY (OT-02). [proposed], never for a real installation.
+# ACCEPTANCE TEST ONLY. [proposed], never for a real installation.
 # The core needs a topic for every ticket that may get a reply, and patterns for the four stop
 # topics. Written with the cases that are not kept aside (docs/ticket-set.md).
 topics:

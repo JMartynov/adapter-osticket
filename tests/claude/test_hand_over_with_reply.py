@@ -1,4 +1,4 @@
-"""A hand-over with a short reply for the customer (core #183). No real model is used."""
+"""A hand-over with a short reply for the customer. No real model is used."""
 
 from __future__ import annotations
 

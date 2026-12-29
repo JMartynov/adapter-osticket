@@ -1,4 +1,4 @@
-"""The search questions on a real, unmodified osTicket in Docker (OT-06). It is started for this run
+"""The search questions on a real, unmodified osTicket in Docker. It is started for this run
 and removed afterwards. What it holds is read from its database, past the plugin."""
 
 from __future__ import annotations

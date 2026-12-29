@@ -1,4 +1,4 @@
-"""T-09: ticket-sim against the emulator, and what the guard refuses."""
+"""Ticket-sim against the emulator, and what the guard refuses."""
 
 from __future__ import annotations
 
@@ -80,7 +80,6 @@ def test_run_is_cleaned_without_touching_another(tmp_path: Path) -> None:
 def test_live_system_is_refused_before_a_request(
     config: dict[str, Any], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """EC-09-04."""
     monkeypatch.setenv("OSTICKET_TEST_KEY", "t" * 43)
     monkeypatch.setenv("OSTICKET_READING_KEY", "r" * 43)
 
@@ -118,7 +117,7 @@ def test_wrong_live_settings_are_an_error_of_the_plugin(
 def test_helpdesk_without_test_mode_is_refused(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """EC-09-06: nothing is created, and no manifest claims it."""
+    """Nothing is created, and no manifest claims it."""
     emulator = emulator_with(test_mode=False)
     monkeypatch.setenv("OSTICKET_TEST_KEY", "t" * 43)
     monkeypatch.setattr(sim_backend, "live_http", lambda *_: emulator.http("test"))

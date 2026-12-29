@@ -1,4 +1,4 @@
-"""Plays a scenario of :mod:`scenarios` on one target and notes the result for the table (OT-05)."""
+"""Plays a scenario of :mod:`scenarios` on one target and notes the result for the table."""
 
 from __future__ import annotations
 

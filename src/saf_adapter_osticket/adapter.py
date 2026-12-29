@@ -1,4 +1,4 @@
-"""``TicketSystemAdapter`` for osTicket through ``osticket-ai-bridge`` (T-09, entry point
+"""``TicketSystemAdapter`` for osTicket through ``osticket-ai-bridge`` (entry point
 ``osticket``). One connector for every supported version: it asks the bridge what it can do."""
 
 from __future__ import annotations
@@ -111,7 +111,7 @@ class OsTicketAdapter:
         self._search = Search(bridge, settings.department_scopes)
 
     def sending_key_variables(self) -> tuple[str, ...]:
-        """The core's MCP server does not start where one of these is set (core #112). The name
+        """The core's MCP server does not start where one of these is set. The name
         counts also while replies and field changes are off: the key can act at the helpdesk."""
         names = {self.settings.action_key_env, ACTION_KEY_ENV}  # one is easily left after renaming
         return tuple(sorted(names - {self.settings.reading_key_env}))

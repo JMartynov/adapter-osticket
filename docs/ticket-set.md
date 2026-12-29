@@ -1,6 +1,6 @@
 # Ticket set for the osTicket acceptance runs
 
-_OT-01, issue #3. Used by the run on the emulator (issue #4) and on real osTicket in Docker (issue #5)._
+_Used by the run on the emulator and on real osTicket in Docker._
 
 46 made-up support cases from seven areas. Each case says what the customer writes, what the agent should find out,
 what a good reply contains, and how the ticket looks at the end. 8 cases are kept aside.
@@ -163,5 +163,5 @@ that cannot be reopened.
 
 ## Planned: a mailbox for ticket questions
 
-For OT-06 the set gets a mailbox of at least 30 tickets with different states, departments, owners, ages and priorities, and
+The set gets a mailbox of at least 30 tickets with different states, departments, owners, ages and priorities, and
 the expected answer for each question (which tickets are open, find by description, what next). The 46 cases stay as they are.

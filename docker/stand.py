@@ -1,4 +1,4 @@
-"""Starts, tests and removes the local osTicket test stands (T-07).
+"""Starts, tests and removes the local osTicket test stands.
 
     python docker/stand.py list
     python docker/stand.py up 1.18.5 [--tmpfs]

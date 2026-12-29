@@ -67,7 +67,7 @@ def file_name(name: str) -> str:
 
 def _short_name(name: str) -> str:
     """A long name is left out, not cut: a cut could split a card number, and the core would not
-    recognise the rest (core issue 147). The file extension stays."""
+    recognise the rest. The file extension stays."""
     if len(name) <= _MAX_NAME:
         return name
     ending = _EXTENSION.search(name)

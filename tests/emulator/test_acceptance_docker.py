@@ -1,4 +1,4 @@
-"""OT-03: the run on a Docker stand, without Docker. The stand is replaced by the emulator behind an
+"""The run on a Docker stand, without Docker. The stand is replaced by the emulator behind an
 ordinary HTTP client, so the connector cannot know that it is one. The real stand is not proven
 here."""
 

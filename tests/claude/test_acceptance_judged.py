@@ -1,4 +1,5 @@
-"""OT-02 part 3: what the run makes of a model that decides itself. No real model is used."""
+"""Acceptance run, part 3: what the run makes of a model that decides itself.
+No real model is used."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Talks to the real bridge on a stand and checks every answer against its OpenAPI files (T-08)."""
+"""Talks to the real bridge on a stand and checks every answer against its OpenAPI files."""
 
 from __future__ import annotations
 

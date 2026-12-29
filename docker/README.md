@@ -1,4 +1,4 @@
-# osTicket test stands (T-07)
+# osTicket test stands
 
 Real osTicket in Docker for local tests, in the four supported versions. The images are our own;
 osTicket's code is downloaded from the official release, checked by SHA-256 and never changed.

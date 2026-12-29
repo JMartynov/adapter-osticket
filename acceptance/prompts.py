@@ -9,7 +9,7 @@ _RULES = (
     "dates or changed accounts. Never repeat passwords or keys, and do not give one customer's "
     "details to another."
 )
-#: The words of the server's own instructions (HANDOVER_REPLY_LINE in saf_mcp_server, core #201);
+#: The words of the server's own instructions (HANDOVER_REPLY_LINE in saf_mcp_server);
 #: a test keeps both the same.
 HAND_OVER = (
     "When you hand a ticket over, first call prepare_customer_reply with a short reply, then "

@@ -92,7 +92,7 @@ class ClaudeRoute:
                 "tenant_id": TENANT,
                 "acl_scopes": [*scopes.values(), INTERNAL],
                 "staff_ref": f"staff_{self.stand.colleague}",
-                # The tickets of this case (core #66). The visible numbers too: no tool finds a
+                # The tickets of this case. The visible numbers too: no tool finds a
                 # ticket by its number, and a model that tries it must get that answer.
                 "test_ticket_allowlist": sorted(
                     {*self.stand.ids.values(), *self.stand.numbers.values()}
@@ -234,7 +234,7 @@ class ClaudeRoute:
         return reply.id == last.id and self._outcome(reply.ticket).result == "handed_over"
 
     def _notes_with(self, reply: Reply) -> list[Write]:
-        """On a hand-over reply and note belong together (core #183)."""
+        """On a hand-over reply and note belong together."""
         if not self._is_hand_over(reply):
             return []
         outcome = self._outcome(reply.ticket)

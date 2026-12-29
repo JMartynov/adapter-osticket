@@ -1,4 +1,5 @@
-"""OT-02 part 2: the way through Claude Code, the MCP server and the core. The model is a script."""
+"""Acceptance run, part 2: the way through Claude Code, the MCP server and the core.
+The model is a script."""
 
 from __future__ import annotations
 
@@ -224,7 +225,7 @@ class Curious(ClaudeRoute):
 def test_the_real_server_refuses_a_ticket_of_another_case_and_it_is_reported(
     tmp_path: Path,
 ) -> None:
-    """Core #66: the server opens only the tickets that this case has made."""
+    """The server opens only the tickets that this case has made."""
     found = failed(play_claude(VPN, tmp_path, Curious))["r1: reply is prepared"]
     assert "a ticket outside the test: TICKET_NOT_IN_TEST_ALLOWLIST" in found
     config = yaml.safe_load((tmp_path / "saf.yaml").read_text(encoding="utf-8"))

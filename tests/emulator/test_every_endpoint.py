@@ -1,4 +1,4 @@
-"""Every endpoint of the bridge on the emulator, as each osTicket version (OT-05). The same suite
+"""Every endpoint of the bridge on the emulator, as each osTicket version. The same suite
 runs against real ones in ``tests/stand/endpoints``."""
 
 from __future__ import annotations

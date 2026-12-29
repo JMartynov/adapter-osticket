@@ -1,4 +1,4 @@
-"""``SimBackend`` for ``ticket-sim`` (T-09, entry point ``osticket``).
+"""``SimBackend`` for ``ticket-sim`` (entry point ``osticket``).
 
 Two backends: ``emulator`` (offline, default) and ``live``, a test stand with the bridge's test
 endpoints. Seeding and cleaning use the same endpoints in both. ``live`` is refused before the first
