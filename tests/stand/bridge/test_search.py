@@ -77,18 +77,19 @@ def limited(bridge: Bridge) -> Iterator[None]:
 
 
 def test_one_item(bridge: Bridge, run: Run, word: str) -> None:
+    waiting, contact = ago(days=4), ago(days=3)
     ticket_id = run.ticket(
         subject=f"Größe & ({word})",
         priority_id=3,
-        due_at="2026-12-31T12:00:00Z",
+        due_at=ago(days=-2),
         created_at=ago(days=9),
         entries=[
             {"kind": "client", "format": "html", "created_at": ago(days=9)}
             | {"body": f"<p>first\n&amp; line</p><p>{'x' * 2500}</p>"},
             {"kind": "staff", "body": "answer", "created_at": ago(days=8)},
-            {"kind": "client", "body": "one", "created_at": "2026-12-20T10:00:00Z"},
-            {"kind": "client", "body": "two", "created_at": "2026-12-21T10:00:00Z"},
-            {"kind": "internal_note", "body": "note", "created_at": "2026-12-22T10:00:00Z"},
+            {"kind": "client", "body": "one", "created_at": waiting},
+            {"kind": "client", "body": "two", "created_at": contact},
+            {"kind": "internal_note", "body": "note", "created_at": ago(days=2)},
         ],
     )
     answer = bridge.post(SEARCH, {"text": word})
@@ -102,12 +103,12 @@ def test_one_item(bridge: Bridge, run: Run, word: str) -> None:
     }
     assert item["excerpt"].startswith("first & line xxx")
     assert len(item["excerpt"]) == 2000
-    assert item["last_contact_at"] == "2026-12-21T10:00:00Z"
-    assert item["waiting_since"] == "2026-12-20T10:00:00Z"
+    assert item["last_contact_at"] == contact
+    assert item["waiting_since"] == waiting
     run.act(ticket_id, "reply", text="solved")
     (item,) = bridge.post(SEARCH, {"text": word}).body["items"]
     assert item["waiting_since"] is None
-    assert item["last_contact_at"] > "2026-12-22"
+    assert item["last_contact_at"] > contact
 
 
 def test_health_names_the_new_function(bridge: Bridge) -> None:
