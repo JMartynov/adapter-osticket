@@ -50,15 +50,13 @@ def _engine(tmp_path: Path) -> KnowledgeEngine:
 
 def _needed() -> list[tuple[str, set[str]]]:
     """The customer's message, and the articles that its investigation needs."""
-    found = []
-    for scenario in (s for s in load().scenarios if not s.held_out):
-        wanted: dict[str, set[str]] = defaultdict(set)
+    seen = [scenario for scenario in load().scenarios if not scenario.held_out]
+    wanted: dict[tuple[str, str], set[str]] = defaultdict(set)
+    for scenario in seen:
         for part in scenario.investigation:
-            wanted[part.ticket] |= set(part.articles)
-        for ticket in scenario.tickets:
-            if wanted[ticket.key]:
-                found.append((f"{ticket.subject}\n{ticket.body}", wanted[ticket.key]))
-    return found
+            wanted[scenario.id, part.ticket] |= set(part.articles)
+    tickets = [(wanted[s.id, t.key], t) for s in seen for t in s.tickets]
+    return [(f"{t.subject}\n{t.body}", articles) for articles, t in tickets if articles]
 
 
 def test_the_needed_articles_are_among_the_first_five(tmp_path: Path) -> None:
