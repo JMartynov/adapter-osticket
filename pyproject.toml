@@ -44,7 +44,7 @@ python_version = "3.11"
 strict = true
 files = ["src", "tests", "docker", "ticket_set", "acceptance", "live_demo"]
 explicit_package_bases = true
-mypy_path = ["src", "docker", "tests", "tests/stand", "tests/stand/endpoints"]
+mypy_path = ["src", "docker", "tests", "tests/emulator", "tests/stand", "tests/stand/endpoints"]
 
 # Which tests a change needs: python -m saf_testkit.affected (support-agent-core/packages/testkit)
 [tool.saf-affected]
