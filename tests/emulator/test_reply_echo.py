@@ -5,7 +5,7 @@ one installation."""
 from __future__ import annotations
 
 import asyncio
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -37,7 +37,7 @@ from saf_core.replies.approvers import PersonApprover
 from saf_core.replies.sender import ReplySender
 from saf_storage_sqlite import init_db
 
-from saf_adapter_osticket.emulator.model import Role
+from saf_adapter_osticket.emulator.model import Role, stamp
 
 if "message_ref" not in CanonicalTimelineEntry.model_fields:
     pytest.skip(
@@ -121,6 +121,11 @@ def _skipped(outcomes: list[RunOutcome]) -> list[bool]:
 @pytest.fixture(params=VERSIONS)
 def office(request: pytest.FixtureRequest, tmp_path: Path) -> Office:
     wired = wire(version=request.param, replies=True, department_scopes={"1": "support"})
+    # An hour old: osTicket's times have whole seconds, and "created" is a change by the customer.
+    # In the same second as our reply it would not be known to be older.
+    asked = stamp(_now() - timedelta(hours=1))
+    message = {"kind": "client", "body": "It does not start.", "created_at": asked}
+    wired.ticket = wired.add("older", created_at=asked, entries=[message])
     office = Office(tmp_path, wired)
     office.until_quiet()
     assert office.notes == 1
@@ -137,6 +142,17 @@ def test_the_own_approved_reply_causes_no_note(office: Office) -> None:
     assert reply.message_ref == reply.entry_id and reply.is_agent_action
     assert all(e.message_ref is None for e in entries if e.kind == "internal_note")
     assert len(office.wired.emulator.desk.sent) == 1  # no run sends a reply
+
+
+def test_a_change_in_the_second_of_the_reply_is_looked_at_but_causes_no_note(
+    office: Office,
+) -> None:
+    """Nobody can tell which came first, so a run looks at the ticket. The message is answered
+    already: no second note."""
+    office.reply()
+    desk, row = office.wired.emulator.desk, office.wired.row
+    desk.add_event(row, "edited", ("user", 1), occurred_at=desk.entries(row)[-1]["created_at"])
+    assert _skipped(office.until_quiet()) == [False] and office.notes == 1
 
 
 def test_the_same_text_of_a_colleague_causes_a_note(office: Office) -> None:
