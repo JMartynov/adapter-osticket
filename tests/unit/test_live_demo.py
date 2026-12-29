@@ -15,7 +15,7 @@ from saf_testkit.guided.picture_scene import PICTURE, PICTURE_NAME
 from live_demo import server
 from live_demo import sets as ticket_sets
 from live_demo.desk import OsTicketDesk
-from live_demo.scenes import MESSAGES, OPEN, SCENES
+from live_demo.scenes import MESSAGES, OPEN, PHONE_CALL, SCENES
 from ticket_set.loader import load
 
 DATA = {s.id: s for s in load().scenarios}
@@ -35,6 +35,17 @@ def test_the_rules_that_need_a_new_real_run_are_the_ones_of_the_demo() -> None:
     """``--checked`` compares them; it must not start Docker for that."""
     (rules,) = OsTicketDesk().steering()
     assert "topic_keywords" in rules.read_text(encoding="utf-8")
+
+
+def test_the_demo_starts_with_the_three_ways_after_a_triage() -> None:
+    assert [scene.id for scene in SCENES[:3]] == ["solve", "corrected", "triage"]
+
+
+def test_the_question_on_the_phone_shares_no_important_word_with_its_article() -> None:
+    article = next(a for a in load().articles if a.id == "it_camera_black")
+    said = set(re.findall(r"\w{4,}", PHONE_CALL.lower()))
+    assert not said & set(re.findall(r"\w{4,}", f"{article.question} {article.answer}".lower()))
+    assert "slider" in article.answer
 
 
 def test_every_message_of_a_scene_exists_and_is_not_a_held_out_case() -> None:
