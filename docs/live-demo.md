@@ -81,7 +81,7 @@ solution, ask the customer, or hand over to second level).
 | `hidden` | The command `/mcp__saf__discuss_ticket`; a message with orders for the AI: reported, not followed. Then a note on another ticket: refused, because the chat writes only on the open ticket |
 | `outdated` | The customer writes while a reply waits: the old reply is not sent. Then the hand-over to a colleague as a note |
 | `stops` | A ticket on hold, and the emergency switch for everybody |
-| `team` | Workflows `ticket-sla-audit` and `ticket-weekly-digest`, shift summary. At the end the program itself says which tickets need a person, who may approve what, and how many approvals there were |
+| `team` | Workflows `ticket-sla-audit` and `ticket-weekly-digest`, shift summary. Then an automatic run needs a person (made up): the program stores the case and writes one internal note, and you close the case. At the end the program itself says which tickets need a person, who may approve what, and how many approvals there were |
 | `picture` | A made-up screenshot: refused at first, then released by a person in the second window, and read by Claude |
 
 Each feature is shown once; a test fails if two scenes show the same one, or if there are more than 13 scenes.
