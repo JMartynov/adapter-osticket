@@ -34,6 +34,7 @@ from saf_adapter_sdk import (
     RateLimitProfile,
     TransientNetworkError,
     ValidationAdapterError,
+    WriteNotSentError,
     WriteTimeoutUnknownOutcome,
 )
 
@@ -212,7 +213,7 @@ class BridgeClient:
             await self.before_write()
         response = await self._try(request)
         if response is _Failure.NOT_SENT:
-            raise TransientNetworkError("request not sent, nothing stored")
+            raise WriteNotSentError("no connection, nothing was sent")
         if isinstance(response, _Failure):
             raise WriteTimeoutUnknownOutcome(request.correlation_id)
         return _written(response, request, model)

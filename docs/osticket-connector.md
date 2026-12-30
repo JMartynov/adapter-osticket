@@ -123,7 +123,7 @@ The names in the middle are those of the bridge. osTicket's own words end there.
 
 | Answer to a write | Result |
 | --- | --- |
-| No connection | `TransientNetworkError`, nothing stored |
+| No connection | `WriteNotSentError`: nothing was sent |
 | Lost answer; any answer that is not the bridge's JSON, also 401, 403, 404, 408 or 410; a refusal without `stored: no` | `WriteTimeoutUnknownOutcome` |
 | 5xx of the bridge with `stored: no` | `TransientNetworkError`, nothing stored |
 | 429; `BUSY` with `stored: no` | `RateLimitError`, nothing stored |

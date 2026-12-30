@@ -25,6 +25,7 @@ _PERMANENT = frozenset(
     }
 )
 FAULTS = _PERMANENT | {
+    "write_not_sent",
     "write_timeout_after_commit",
     "write_timeout_before_commit",
     "silent_200_no_persist",

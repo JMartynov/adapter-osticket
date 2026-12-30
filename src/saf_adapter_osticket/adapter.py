@@ -51,6 +51,7 @@ from saf_adapter_sdk import (
     TransientNetworkError,
     ValidationAdapterError,
     WriteResult,
+    settings_hash,
     trim_bundle,
 )
 
@@ -100,6 +101,9 @@ MAX_MERGED_READS = 3
 class OsTicketAdapter:
     """Reads tickets, writes internal notes, and, when switched on, applies approved changes."""
 
+    #: Tickets for one page of ``pull_changes``; tests need small ones.
+    changes_page = PAGE
+
     def __init__(self, settings: OsTicketSettings, bridge: Bridge) -> None:
         self.settings = settings
         self.bridge = bridge
@@ -143,11 +147,12 @@ class OsTicketAdapter:
             supports_ticket_search=offered.ticket_search,
             ticket_list_updated="last_contact",  # see search.py
             helpdesk_plugin_version=health.bridge_version or None,
+            settings_sha256=settings_hash(self.settings.what_is_read()),
         )
 
     # ------------------------------------------------------------------ reads
     async def pull_changes(self, cursor: str | None) -> ChangeBatch:
-        params: dict[str, str | int] = {"limit": PAGE}
+        params: dict[str, str | int] = {"limit": self.changes_page}
         if cursor:
             params["cursor"] = cursor
         elif self.settings.changes_since is not None:

@@ -136,6 +136,18 @@ class OsTicketSettings(BaseModel):
             raise ValueError("the two keys need two variables")
         return self
 
+    def what_is_read(self) -> dict[str, Any]:
+        """The settings that decide which data a run gets. Never a key, an address or a path: the
+        hash of these values is stored with each run."""
+        return {
+            "customer_fields": self.customer_fields,
+            "omitted_fields": self.omitted_fields,
+            "max_messages": self.max_messages,
+            "department_scopes": self.department_scopes,
+            "internal_knowledge_scope": self.internal_knowledge_scope,
+            "attachment_downloads": self.attachment_downloads_enabled,
+        }
+
     @property
     def acts_after_approval(self) -> bool:
         return bool(self.apply_fields) or self.customer_replies is not None

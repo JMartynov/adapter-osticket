@@ -25,6 +25,7 @@ bridge's settings page; the bridge's refusal of equal keys is not imitated.
 
 | Fault | Effect |
 | --- | --- |
+| `write_not_sent` | No connection for a write: it never leaves this computer |
 | `write_timeout_before_commit`, `write_timeout_after_commit` | The answer to a note is lost; nothing stored, or stored |
 | `html_after_commit`, `internal_error_after_commit` | PHP fails after the note was stored |
 | `silent_200_no_persist` | A note is acknowledged but missing |
