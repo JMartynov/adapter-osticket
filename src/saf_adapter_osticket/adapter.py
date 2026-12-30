@@ -142,6 +142,7 @@ class OsTicketAdapter:
             supports_ticket_finder=offered.ticket_number_lookup and offered.history,
             supports_ticket_search=offered.ticket_search,
             ticket_list_updated="last_contact",  # see search.py
+            helpdesk_plugin_version=health.bridge_version or None,
         )
 
     # ------------------------------------------------------------------ reads

@@ -44,6 +44,7 @@ def test_capabilities_come_from_the_bridge(version: str) -> None:
     assert caps.supports_ticket_finder and not caps.supports_customer_context
     degree = any(a <= 0xB0 <= b for a, b in caps.unstorable_characters)
     assert degree == (version in ("1.18.5", "1.17.9"))
+    assert caps.helpdesk_plugin_version == "0.0.0-emulator"
 
 
 def test_no_customer_context(wired: Wired) -> None:
