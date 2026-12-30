@@ -195,7 +195,8 @@ class OsTicketAdapter:
     async def _conversation(self, ticket_id: str) -> Conversation:
         """Complete, or refused: a check of a part would prove nothing."""
         talk, omitted = await self._read(ticket_id, MAX_CONVERSATION_ENTRIES)
-        if omitted or any(e.body_truncated for e in talk.entries):
+        is_cut = talk.detail.ticket.is_text_missing or any(e.body_truncated for e in talk.entries)
+        if omitted or is_cut:
             raise ReplyNotPossibleError("conversation_too_long")
         return talk
 

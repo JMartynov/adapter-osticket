@@ -20,6 +20,7 @@ _PERMANENT = frozenset(
         "bridge_missing",
         "many_related",
         "contract_1_0",
+        "contract_1_2",
         "index_incomplete",
     }
 )
@@ -123,6 +124,11 @@ class BridgeState:
                     faults.remove(name)
                 return True
         return False
+
+    def _mark(self, name: str, found: bool | list[str]) -> Row:
+        """Whether the end of a text is missing (contract 1.3). An older plugin does not say it."""
+        is_older = {"contract_1_0", "contract_1_2"} & set(self.faults)
+        return {} if is_older else {f"{name}_truncated": found}
 
     def _find(self, number: str) -> Row:
         found = self.desk.store.get("ticket", int(number))

@@ -45,7 +45,7 @@ def caller_behind_the_gateway(bridge: Bridge) -> str:
 def test_health_tells_what_is_possible(bridge: Bridge) -> None:
     health = bridge.get("/health").body
     assert health["osticket_version"] == bridge.stand.version
-    assert (health["key"], health["contract"]) == ("reading", "1.2")
+    assert (health["key"], health["contract"]) == ("reading", "1.3")
     assert health["bot_staff_id"] == bridge.ids["bot"]
     can = health["capabilities"]
     assert (can["notes"], can["customer_replies"], can["apply_fields"]) == (True, False, [])

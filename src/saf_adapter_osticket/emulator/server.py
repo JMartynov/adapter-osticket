@@ -7,7 +7,8 @@
 ``metadata_timeout_after_commit``, ``metadata_silent`` (field changes), ``busy``, ``server_error``.
 ``search_busy``, ``search_timeout`` (searches with a text).
 Permanent: ``rate_limit``, ``html_answers``, ``bridge_missing``, ``many_related``,
-``index_incomplete``, ``contract_1_0`` (an older plugin without the search).
+``index_incomplete``, ``contract_1_0`` (an older plugin without the search), ``contract_1_2``
+(an older plugin that does not say when the end of a text is missing).
 """
 
 from __future__ import annotations

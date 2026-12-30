@@ -35,10 +35,12 @@ class TestEndpoints:
         for article in asked.knowledge:
             row = {**article.model_dump(), "run_id": asked.run_id}
             row["category_id"] = 1 if article.visibility == "public" else 2
+            row["answer"] = text.column(article.answer)
             row["question"] = f"[{asked.run_id}] {article.question}"
             self.desk.store.add("faq", row)
         for template in asked.templates:
             row = {**template.model_dump(), "department_id": None, "run_id": asked.run_id}
+            row["body"] = text.column(template.body)
             row["title"] = f"[{asked.run_id}] {template.title}"
             self.desk.store.add("canned", row)
         return self._objects(asked.run_id)
@@ -72,7 +74,7 @@ class TestEndpoints:
             due_at=seed.due_at,
             on_hold=seed.fields.get("on_hold") == "1",
             # The hold field has its own place in the bridge's answer.
-            custom_fields={k: v for k, v in seed.fields.items() if k != "on_hold"},
+            custom_fields={k: text.column(v) for k, v in seed.fields.items() if k != "on_hold"},
             form_files=files,
             run_id=run_id,
             key=seed.key,

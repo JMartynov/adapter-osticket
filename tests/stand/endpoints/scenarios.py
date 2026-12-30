@@ -15,6 +15,9 @@ from saf_adapter_sdk import reply_match_hash
 from targets import FIELDS, Same
 
 LOG = b"synthetic log\n"
+#: Longer than a text column of osTicket: the database keeps 65,535 bytes of it, without an error.
+LONG = "\u00e4" * 40_000
+KEPT = 32_767
 FILE = {"filename": "Gr\u00f6\u00dfe.txt", "mime": "text/plain"} | {
     "content_base64": base64.b64encode(LOG).decode()
 }
@@ -257,6 +260,12 @@ def _ticket(seen: Seen) -> None:
     assert seen.see("not on hold", get(f"/tickets/{ticket}"))["ticket"]["is_on_hold"] is False
     on_hold = seen.see("on hold", get(f"/tickets/{waiting}"))["ticket"]
     assert (on_hold["is_on_hold"], on_hold["fields_omitted"]) == (True, 0)
+    long = run.detail(run.ticket(subject=LONG, fields={"product_version": LONG}))["ticket"]
+    seen.fact("long texts", [len(long["subject"]), len(long["custom_fields"]["product_version"])])
+    assert (long["subject_truncated"], long["custom_fields_truncated"]) == (
+        True,
+        ["product_version"],
+    )
 
 
 @scenario("listEntries")
@@ -378,6 +387,9 @@ def _knowledge(seen: Seen) -> None:
     both = seen.see("both", seen.bridge.get("/knowledge", **after))
     assert [i["visibility"] for i in both["items"]] == ["public", "internal"]
     assert not seen.see("newer", seen.bridge.get("/knowledge", since=ago(days=-1)))["items"]
+    ids = seen.run.seed(knowledge=[article("long", "public") | {"answer": LONG}])
+    (long,) = seen.bridge.get("/knowledge", **_before(ids["faq:long"])).body["items"]
+    assert (len(long["answer"]), long["answer_truncated"]) == (KEPT, True)
 
 
 @scenario("listTemplates")
@@ -387,6 +399,10 @@ def _templates(seen: Seen) -> None:
     page = seen.see("own", seen.bridge.get("/templates", **_before(ids["canned:t"])))
     assert [i["body"] for i in page["items"]] == ["Hi %{recipient.name}\nlog & more?"]
     assert not seen.see("none", seen.bridge.get("/templates", after=ids["canned:t"]))["items"]
+    long = {"key": "long", "title": "Long", "body": LONG, "updated_at": ago(days=3)}
+    after = _before(seen.run.seed(templates=[long])["canned:long"])
+    (item,) = seen.bridge.get("/templates", **after).body["items"]
+    assert (len(item["body"]), item["body_truncated"]) == (KEPT, True)
 
 
 @scenario("getDirectory")

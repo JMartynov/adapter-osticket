@@ -41,7 +41,7 @@ from saf_adapter_osticket.config import EmulatorSettings
 from saf_adapter_osticket.emulator import requests
 from saf_adapter_osticket.emulator.server import BridgeEmulator
 from saf_adapter_osticket.emulator.test_endpoints import TestEndpoints
-from saf_adapter_osticket.mapper import OMITTED_FIELDS
+from saf_adapter_osticket.mapper import INCOMPLETE, OMITTED_FIELDS
 
 pytestmark = pytest.mark.osticket_docker
 T = TypeVar("T")
@@ -258,6 +258,27 @@ def test_a_message_that_the_bridge_cut_is_marked(
     bundle = go(connect(bridge).get_ticket_bundle(str(ticket)))
     copies = [b for b in (bundle, bundle.untrimmed) if b is not None]
     assert {b.is_source_incomplete for b in copies} == {is_cut}
+
+
+def test_texts_that_osticket_cut_are_marked(bridge: Bridge, run: Run) -> None:
+    """osTicket's columns hold 65,535 bytes; the database drops the rest without an error."""
+    long = "x" * 70_000
+    text = {"key": "long", "updated_at": ago(days=3)}
+    article = text | {"question": "Long?", "answer": f"<p>{long}</p>", "visibility": "public"}
+    ids = run.seed(
+        knowledge=[article, article | {"key": "short", "question": "Short?", "answer": "Do it."}],
+        templates=[text | {"title": "Long", "body": long}],
+    )
+    ticket = run.ticket(subject=long, fields={"product_version": long})
+    adapter = connect(bridge)
+    articles = {a.id: a.body for a in go(adapter.list_knowledge())}
+    assert articles[f"faq_{ids['faq:long']}"].startswith(f"{INCOMPLETE}\nxxx")
+    assert articles[f"faq_{ids['faq:short']}"] == "Do it."
+    templates = {t.template_id: t.body for t in go(adapter.list_templates())}
+    assert templates[str(ids["canned:long"])].startswith(f"{INCOMPLETE}\nxxx")
+    bundle = go(adapter.get_ticket_bundle(str(ticket)))
+    assert bundle.subject.startswith(INCOMPLETE) and bundle.is_source_incomplete
+    assert bundle.custom_fields["product_version"].startswith(INCOMPLETE)
 
 
 @pytest.mark.parametrize(
