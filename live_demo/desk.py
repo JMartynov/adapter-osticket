@@ -184,6 +184,7 @@ class OsTicketDesk(Desk):
                 "scripted_approver": {"enabled": unattended},
             },
             "picture_release": pictures.settings(STATE, unattended=unattended),
+            "article_drafts": {"enabled": True},
         }
         switch = {"tenants": {TENANT: {"ai_enabled": True, "customer_replies_enabled": True}}}
         (STATE / "switch.yaml").write_text(yaml.safe_dump(switch), encoding="utf-8")
