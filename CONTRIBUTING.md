@@ -31,6 +31,8 @@ uv run mypy
 
 While you work, the affected tests are enough. `uv run pytest -q` runs all of them and takes much longer.
 
+In the automatic checks a skipped test makes the run red, unless `tests/allowed-skips.toml` allows its reason.
+
 The contract tests need [osticket-ai-bridge](https://github.com/JMartynov/osticket-ai-bridge) next to this folder, too;
 without it they are skipped. The tests on a real osTicket need Docker: `uv run python docker/stand.py smoke 1.18.5`.
 

@@ -187,7 +187,7 @@ not run is shown as "not run". A new operation in the contract without a scenari
 and removes the stand. It needs Docker and the checkouts of `osticket-ai-bridge` and `support-agent-core`.
 
 Tests that need the sibling checkouts `osticket-ai-bridge` or `support-agent-core/fixtures` are skipped without them.
-In CI a missing `osticket-ai-bridge` is shown as a warning and in the job summary ("Contract tests: NOT RUN"). To run them
+In CI a missing `osticket-ai-bridge` makes the run red, and the job summary says why ("Contract tests: NOT RUN"). To run them
 there, the owner sets the secret `BRIDGE_READ_TOKEN`: its own token that can only read the contents of `osticket-ai-bridge`.
 With it, missing documents fail the job.
 
@@ -208,8 +208,8 @@ four versions, with everything on and everything off. The real plugin is checked
 
 On your computer: `SAF_CONFORMANCE_REPORT=report.json uv run pytest tests/emulator/test_conformance.py`.
 
-**State on 2026-12-26:** GitHub does not start the jobs of this repository, because of the account's billing or spending
-limit. Until the owner has solved that, there is no report from CI, and only local runs count.
+**State on 2026-12-30:** GitHub Actions is switched off for this repository. Until the owner switches it on, there is no
+report from CI, and only local runs count.
 
 ## Differences from the original plan
 
@@ -285,11 +285,17 @@ there is one. A reply or note may repeat what stands in a named field.
 
 The [guided demo](live-demo.md) with real Claude and the real plugin passed on 2026-12-25 on an unmodified osTicket in Docker:
 all 12 scenes on 1.18.5, and the scenes `find`, `solve`, `twice`, `triage` and `outdated` on 1.16.6, 1.17.9 and 1.18.1.
-Not tested:
+Not tested, as of 2026-12-30:
 
-- A production installation.
-- A customer's osTicket with other plugins, languages, PHP modules or a MySQL database. The stands are new
-  installations with MariaDB.
-- Lost answers are produced in the connector's own HTTP client, not by a broken network.
-- Real mail delivery: the stands catch every mail. osTicket does not report it, so `delivery` is `unknown`.
-- Limits and speed on a customer's server. `rate_limit` and `reconcile_window_sec` (180) are assumptions.
+| What | Who | By when |
+| --- | --- | --- |
+| A production installation | Administrator, with the maintainer | Before the first real customer |
+| A customer's osTicket with other plugins, languages, PHP modules or a MySQL database. The stands are new installations with MariaDB | Administrator, on a copy of the helpdesk | Before the first real customer |
+| A broken network: lost answers are produced in the connector's own HTTP client | Maintainer | Before the first real customer |
+| Real mail delivery: the stands catch every mail. osTicket does not report it, so `delivery` is `unknown` | Administrator | Before replies to real customers |
+| Limits and speed on a customer's server. `rate_limit` and `reconcile_window_sec` (180) are assumptions | Administrator | Before the first real customer |
+| The automatic checks on GitHub, with the weekly comparison with a real osTicket: none has run there yet ([core #45](https://github.com/JMartynov/support-agent-core/issues/45)) | Maintainer | When GitHub Actions is switched on |
+| Whether each test in the [list of threats](threats.md) fails when its protection is removed | Maintainer | Before the first real customer |
+
+**Maintainer** is the owner of this repository, **administrator** the person who runs an installation. No calendar dates are
+set.
