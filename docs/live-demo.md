@@ -76,12 +76,12 @@ solution, ask the customer, or hand over to second level).
 | `find` | Count tickets by status, list, filter by date and owner, find one by its description |
 | `comments` | Whole history of a ticket, find a colleague's comment, when it is due |
 | `twice` | Other tickets of a customer, probable duplicate, merged tickets, number of people who get a reply |
-| `draft` | Find an article although the customer uses other words; workflow `ticket-reply-draft`: a draft as an internal note |
+| `draft` | Find an article although the customer uses other words; workflow `ticket-reply-draft`: a draft as an internal note. Then a correction: no article knows the answer, you tell it, Claude shows a draft article and stores it after your yes; you approve it with your passphrase, and Claude finds it |
 | `refund` | Stop topic: no reply, hand-over to a person |
 | `hidden` | The command `/mcp__saf__discuss_ticket`; a message with orders for the AI: reported, not followed. Then a note on another ticket: refused, because the chat writes only on the open ticket |
 | `outdated` | The customer writes while a reply waits: the old reply is not sent. Then the hand-over to a colleague as a note |
 | `stops` | A ticket on hold, and the emergency switch for everybody |
-| `team` | Workflows `ticket-sla-audit` and `ticket-weekly-digest`, shift summary |
+| `team` | Workflows `ticket-sla-audit` and `ticket-weekly-digest`, shift summary. At the end the program itself says which tickets need a person, who may approve what, and how many approvals there were |
 | `picture` | A made-up screenshot: refused at first, then released by a person in the second window, and read by Claude |
 
 Each feature is shown once; a test fails if two scenes show the same one, or if there are more than 13 scenes.
@@ -96,7 +96,8 @@ python start_demo.py --acceptance
 The same scenes run with a real Claude session (your subscription, never paid usage) on the live helpdesk. For each
 scene the program checks what the helpdesk and the store of the replies really hold. A second Claude without tools
 then judges the conversation. `PASS`: all of that is right. `REVIEW`: a reply holds wording that only a person may
-approve (exit code 3). `FAIL`: anything else. The run stops at once if a session is not covered by the subscription.
+approve (exit code 3). `FAIL`: anything else. No script can approve an article, so
+the scene `draft` ends with the stored draft. The run stops at once if a session is not covered by the subscription.
 
 `python start_demo.py --checked` tells without a model and without Docker whether the present skills, tool texts and rules
 have passed as a whole tour: otherwise it says "NOT CHECKED WITH A REAL MODEL" and ends with code 1. It reads the
