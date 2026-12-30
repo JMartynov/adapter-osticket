@@ -1,0 +1,48 @@
+name: real-osticket
+
+# Does the emulator still behave like osTicket with the real plugin? One version each week, with
+# made-up tickets in Docker. It needs no key of a helpdesk and no model.
+
+on:
+  schedule:
+    - cron: "23 4 * * 1"  # every Monday
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: real-osticket
+  cancel-in-progress: false
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60  # 21 minutes on a developer computer
+    defaults:
+      run:
+        working-directory: adapter-osticket
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: adapter-osticket
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ vars.CORE_REPOSITORY || format('{0}/support-agent-core', github.repository_owner) }}
+          ref: ${{ vars.CORE_REF || 'main' }}
+          token: ${{ secrets.CORE_READ_TOKEN || github.token }}
+          path: support-agent-core
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ vars.BRIDGE_REPOSITORY || format('{0}/osticket-ai-bridge', github.repository_owner) }}
+          ref: ${{ vars.BRIDGE_REF || 'main' }}
+          token: ${{ secrets.BRIDGE_READ_TOKEN || github.token }}
+          path: osticket-ai-bridge
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.11"
+      - run: uv sync --frozen
+      - run: uv run python docker/stand.py weekly --tmpfs

@@ -5,9 +5,10 @@
     python docker/stand.py smoke 1.18.5     (or: smoke all)
     python docker/stand.py bridge 1.18.5    (or: bridge all) tests osticket-ai-bridge
     python docker/stand.py endpoints all    every endpoint, emulator and versions, one table
+    python docker/stand.py weekly           endpoints and bridge of this week's version
     python docker/stand.py down 1.18.5      (or: down all)
 
-``smoke``, ``bridge`` and ``endpoints`` refuse to touch a stand that exists
+``smoke``, ``bridge``, ``endpoints`` and ``weekly`` refuse to touch a stand that exists
 already; ``--replace`` removes it first.
 
 Local tests only: ports are bound to 127.0.0.1 and all mail stays in Mailpit. Every Docker object
@@ -25,6 +26,7 @@ import sys
 import tomllib
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +34,8 @@ import results
 
 HERE = Path(__file__).resolve().parent
 STATE_DIR = HERE / ".run"
+STUB = HERE / "plugin-stub"
+REPOSITORIES = HERE.parent.parent
 PREFIX = "saf-ost"
 SECRET_NAMES = (
     "OST_ADMIN_PASSWORD",
@@ -74,8 +78,8 @@ def bridge_path() -> Path:
         if not (path / "plugin.php").is_file():
             raise StandError("OST_BRIDGE_PATH does not point to a folder with a plugin.php")
         return path
-    sibling = HERE.parent.parent / "osticket-ai-bridge/include/plugins/ai-bridge"
-    return sibling if (sibling / "plugin.php").is_file() else HERE / "plugin-stub"
+    sibling = REPOSITORIES / "osticket-ai-bridge/include/plugins/ai-bridge"
+    return sibling if (sibling / "plugin.php").is_file() else STUB
 
 
 class Secret(str):
@@ -327,6 +331,30 @@ def _run_endpoints(versions: Sequence[str], options: argparse.Namespace) -> int:
     return emulated or real
 
 
+def version_of_the_week(versions: Sequence[str], day: date) -> str:
+    """Another version each week, without a gap at the turn of the year."""
+    monday_to_sunday = (day.toordinal() - 1) // 7
+    return versions[monday_to_sunday % len(versions)]
+
+
+def _run_weekly(versions: Sequence[str], options: argparse.Namespace) -> int:
+    """Whether the emulator still behaves like osTicket with the real plugin."""
+    needed = {"osticket-ai-bridge": "docs/openapi.yaml", "support-agent-core": "fixtures"}
+    missing = [name for name, part in needed.items() if not (REPOSITORIES / name / part).exists()]
+    if missing or bridge_path() == STUB:  # without them, tests are skipped and the run looks good
+        wanted = ", ".join(missing) or "osticket-ai-bridge"
+        raise StandError(f"missing next to this repository: {wanted}")
+    chosen = [version_of_the_week(versions, datetime.now(UTC).date())]
+    _refuse_existing(chosen, options)
+    print(f"This week: osTicket {chosen[0]}", flush=True)
+    failed = 0
+    for command, run in (("endpoints", _run_endpoints), ("bridge", _run_suite)):
+        # Each suite removes its own stand. One that is there now belongs to somebody else: the
+        # suite refuses to start, and nothing is removed here.
+        failed |= run(chosen, argparse.Namespace(**{**vars(options), "command": command}))
+    return failed
+
+
 def _up(versions: Sequence[str], options: argparse.Namespace) -> int:
     if len(versions) != 1:
         raise StandError("name one version; each stand needs up to 2 GB of memory")
@@ -358,7 +386,10 @@ COMMANDS = {
     "smoke": _run_suite,
     "bridge": _run_suite,
     "endpoints": _run_endpoints,
+    "weekly": _run_weekly,
 }
+#: These need no version.
+FOR_ALL = ("list", "weekly")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -369,7 +400,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--replace", action="store_true", help="tests: delete an existing stand")
     options = parser.parse_args(argv)
     try:
-        if options.version is None and options.command != "list":
+        if options.version is None and options.command not in FOR_ALL:
             raise StandError(f"name a version, or: {options.command} all")
         every = options.version in (None, "all")
         chosen = list(load_versions()) if every else [options.version]
