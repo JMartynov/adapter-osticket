@@ -13,6 +13,9 @@ tested](docs/osticket-connector.md#not-proven-yet). Not used with a real helpdes
 osTicket 1.16.6 and 1.18.1 have known vulnerabilities ([research](docs/osticket-research.md)). We support them, but recommend an
 update to 1.17.9 or 1.18.5.
 
+**Tested systems:** Windows with Python 3.13, by hand. Checks for Linux with Python 3.11, Windows with Python 3.11 and Linux
+with Python 3.15 are ready, but have not run yet.
+
 ## Quick start
 
 Download the files of the newest [core release](https://github.com/JMartynov/support-agent-core/releases) and the `.whl` file
