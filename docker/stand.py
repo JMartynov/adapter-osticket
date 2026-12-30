@@ -281,7 +281,10 @@ def _suite(version: str, options: argparse.Namespace) -> bool:
     env |= {"OST_TMPFS": str(int(options.tmpfs)), "OST_REPLACE": str(int(options.replace))}
     print(f"== osTicket {version}", flush=True)
     tests = str(HERE.parent / "tests/stand" / SUITES[options.command])
-    command = [sys.executable, "-m", "pytest", "-m", "osticket_docker", "-v", "--tb=short", tests]
+    # A skipped test is a failure here, too.
+    guard = ["-p", "saf_testkit.allowed_skips", "--allowed-skips", "tests/allowed-skips.toml"]
+    arguments = ["-m", "osticket_docker", "-v", "-rs", "--tb=short", *guard]
+    command = [sys.executable, "-m", "pytest", *arguments, tests]
     return subprocess.run(command, env=env, cwd=HERE.parent, check=False).returncode == 0
 
 

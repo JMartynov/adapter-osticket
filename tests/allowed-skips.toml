@@ -1,0 +1,3 @@
+# Tests that may be skipped in the automatic checks. Any other skipped test makes the run red.
+# How it works: packages/testkit/src/saf_testkit/allowed_skips.py in support-agent-core
+# None is needed at the moment. An entry has "reason", "why" and, for some systems only, "on".
