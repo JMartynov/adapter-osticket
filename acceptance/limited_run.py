@@ -23,7 +23,7 @@ from typing import Any
 import saf_core
 from saf_testkit import report
 from saf_testkit.identity import files_hash, run_identity
-from saf_testkit.results import RunResult, scenario_from, scenario_json
+from saf_testkit.results import RunResult, ScenarioResult, scenario_from, scenario_json
 from saf_testkit.sessions import DEFAULT_MODEL, ClaudeStop, Mode, Sessions
 from saf_testkit.usage import PROGRESS, Budget, Estimate, Progress, dirty_commits, unknown_commits
 
@@ -37,6 +37,7 @@ from acceptance.docker_stand import (
 from acceptance.judged_route import JudgedRoute
 from acceptance.play import play
 from acceptance.record import record
+from acceptance.repeats import series
 from acceptance.stages import Played
 from acceptance.stand import BaseStand, SharedStand
 from acceptance.work_folder import work_folder
@@ -66,10 +67,16 @@ class Options:
     #: Real osTicket in Docker instead of the emulator.
     docker: bool = False
     budget: Budget = field(default_factory=Budget)
+    #: How often each case is played; ``repeats.py`` makes one result of them.
+    plays: int = 1
     #: The paused run to go on with.
     resume: str | None = None
     #: The command that started the run, without ``--resume``.
     command: str = ""
+
+    def __post_init__(self) -> None:
+        if self.plays < 1:
+            raise ValueError("each case is played at least once")
 
     @property
     def helpdesk(self) -> str:
@@ -124,6 +131,7 @@ def _identity(options: Options, scenarios: Sequence[Scenario]) -> dict[str, Any]
         "osticket": options.version,
         "helpdesk": options.helpdesk,
         "scenarios": [s.id for s in scenarios],
+        "plays": options.plays,
     }
     return run_identity(settings, _repos(options.docker), files_hash(DATA_FILES, ROOT))
 
@@ -180,8 +188,18 @@ class LimitedRun:
             return DockerStand(self.helpdesk)
         return SharedStand(self.data, folder, self.options.version)
 
-    def _case(self, scenario: Scenario) -> bool:
-        """``False``: no other case may start."""
+    def _key(self, scenario: Scenario, number: int) -> str:
+        return f"{scenario.id}#{number}" if self.options.plays > 1 else scenario.id
+
+    def _done(self, scenario: Scenario) -> list[ScenarioResult]:
+        keys = (self._key(scenario, n) for n in self._numbers())
+        return [scenario_from(self.progress.done[k]) for k in keys if self.progress.is_done(k)]
+
+    def _numbers(self) -> range:
+        return range(1, self.options.plays + 1)
+
+    def _once(self, scenario: Scenario, number: int) -> bool:
+        """``False``: no other play may start."""
         started = time.monotonic()
         try:
             played = self._play(scenario)
@@ -189,16 +207,17 @@ class LimitedRun:
             played = Played(scenario.id)
             played.add("all", "start", [f"stopped by {type(error).__name__}"])
         if played.halted:
-            self._halt(played)
+            self._halt(played, number)
             return False
         found = record(_expected(scenario), played, time.monotonic() - started)
-        self.result.scenarios.append(found)
-        self.progress.finished(scenario.id, scenario_json(found))
+        self.progress.finished(self._key(scenario, number), scenario_json(found))
         return True
 
-    def _halt(self, played: Played) -> None:
+    def _halt(self, played: Played, number: int) -> None:
         """The case is played again after a pause, so this part of it is not a result."""
-        why = f"{played.scenario}: {played.halted}"
+        plays = self.options.plays
+        which = f" (play {number} of {plays})" if plays > 1 else ""
+        why = f"{played.scenario}{which}: {played.halted}"
         left = [s for s in played.stages if s.name == "cleaning" and s.result == "FAIL"]
         self.result.leftovers += [f"{played.scenario}: {stage.detail}" for stage in left]
         if isinstance(played.halted, ClaudeStop):
@@ -211,13 +230,17 @@ class LimitedRun:
         budget = self.options.budget
         return budget.max_sessions is not None and budget.sessions >= budget.max_sessions
 
+    def left(self) -> Estimate:
+        """For every play without a result."""
+        plays = self.options.plays
+        return estimate([s for s in self.scenarios for _ in range(plays - len(self._done(s)))])
+
     def _more_sessions(self) -> str:
         """Only the person who pays with the subscription raises the limit."""
         if not self._used_up():
             return ""
         used = self.options.budget.sessions
-        left = [s for s in self.scenarios if not self.progress.is_done(s.id)]
-        needed = used + estimate(left).sessions
+        needed = used + self.left().sessions
         return (
             f". The limit counts the whole run: replace {NEW_LIMIT} in the command by a number "
             f"above {used}, about {needed} for all that is left"
@@ -243,12 +266,32 @@ class LimitedRun:
         finally:
             self.helpdesk.close()
 
+    def _case(self, scenario: Scenario) -> bool:
+        """All plays of one case that are missing. ``False``: no other case may start."""
+        try:
+            return all(
+                self.progress.is_done(self._key(scenario, n)) or self._once(scenario, n)
+                for n in self._numbers()
+            )
+        finally:  # also after Ctrl+C: what is known already must be in the report
+            self._report(scenario)
+
+    def _report(self, scenario: Scenario) -> None:
+        """A series that is not complete has a result only if it has failed already."""
+        done, plays = self._done(scenario), self.options.plays
+        if plays == 1:
+            self.result.scenarios += done
+        elif done:
+            found = series(scenario, done, plays)
+            if len(done) == plays or found.failed:
+                self.result.scenarios.append(found)
+            else:
+                told = f"{scenario.id}: {len(done)} of {plays} plays done, no result yet"
+                self.result.notes.append(told)
+
     def _cases(self) -> None:
         for scenario in self.scenarios:
-            if self.progress.is_done(scenario.id):
-                done = scenario_from(self.progress.done[scenario.id])
-                self.result.scenarios.append(done)
-            elif not self._case(scenario):
+            if not self._case(scenario):
                 return
 
     def run(self) -> RunResult:
