@@ -64,6 +64,8 @@ services:
     image: ${OST_MAILPIT_IMAGE}
     environment:
       MP_DISABLE_VERSION_CHECK: "true"
+      # The default keeps only the newest 500, and the tests count the mails.
+      MP_MAX_MESSAGES: "0"
     networks: [inside]
     dns: [127.0.0.1]
     healthcheck:

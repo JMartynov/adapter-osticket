@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import argparse
 import re
 import secrets
 import stat
 import subprocess
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
 import httpx
@@ -157,6 +159,75 @@ def test_endpoints_checks_for_an_existing_stand_first(
     results.note("1.18.5", "getHealth", {"passed": True, "checks": 1})
     assert stand.main(["endpoints", "1.18.5"]) == 1
     assert results.read("1.18.5") != {}
+
+
+def test_each_week_another_version_and_none_is_left_out() -> None:
+    first = date(2026, 12, 28)
+    weeks = [stand.version_of_the_week(VERSIONS, first + timedelta(weeks=n)) for n in range(8)]
+    assert sorted(weeks[:4]) == VERSIONS and weeks[4:] == weeks[:4]
+    same = {stand.version_of_the_week(VERSIONS, first + timedelta(days=n)) for n in range(7)}
+    assert same == {weeks[0]}
+
+
+@pytest.fixture
+def neighbours(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Both other repositories, as far as the weekly run looks at them."""
+    (tmp_path / "osticket-ai-bridge/docs").mkdir(parents=True)
+    (tmp_path / "osticket-ai-bridge/docs/openapi.yaml").touch()
+    (tmp_path / "support-agent-core/fixtures").mkdir(parents=True)
+    monkeypatch.setattr(stand, "REPOSITORIES", tmp_path)
+    monkeypatch.setattr(stand, "bridge_path", lambda: tmp_path)
+    monkeypatch.setattr(stand, "_down", _no_docker)  # it would also remove stands of others
+    return tmp_path
+
+
+@pytest.mark.parametrize("wrong", ["endpoints", "bridge", None])
+def test_the_weekly_run_is_red_if_one_part_is(
+    neighbours: Path, monkeypatch: pytest.MonkeyPatch, wrong: str | None
+) -> None:
+    done: list[str] = []
+
+    def part(_: object, options: argparse.Namespace) -> int:
+        done.append(options.command)
+        return int(options.command == wrong)
+
+    monkeypatch.setattr(stand, "existing", lambda version: [])
+    for name in ("_run_endpoints", "_run_suite"):
+        monkeypatch.setattr(stand, name, part)
+    assert stand.main(["weekly"]) == int(wrong is not None)
+    assert done == ["endpoints", "bridge"]
+
+
+@pytest.mark.parametrize("without", ["osticket-ai-bridge", "support-agent-core"])
+def test_the_weekly_run_needs_both_repositories(
+    neighbours: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    without: str,
+) -> None:
+    (neighbours / without).rename(neighbours / "elsewhere")
+    monkeypatch.setattr(stand, "_run", _no_docker)
+    assert stand.main(["weekly"]) == 1
+    assert without in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("since", [0, 1, 2])
+def test_the_weekly_run_leaves_the_stand_of_others_alone(
+    neighbours: Path, monkeypatch: pytest.MonkeyPatch, since: int
+) -> None:
+    """Also one that somebody starts while the weekly run is at work."""
+    looks: list[str] = []
+
+    def existing(version: str) -> list[str]:
+        looks.append(version)
+        return ["saf-ost-1-18-5"] if len(looks) > since else []
+
+    monkeypatch.setattr(stand, "existing", existing)
+    monkeypatch.setattr(stand, "_suite", lambda *_: True)
+    monkeypatch.setattr(results, "forget", lambda _: None)
+    ended: subprocess.CompletedProcess[str] = subprocess.CompletedProcess([], 0)
+    monkeypatch.setattr(subprocess, "run", lambda *_, **__: ended)
+    assert stand.main(["weekly"]) == 1
 
 
 def _no_docker(*_: object, **__: object) -> str:

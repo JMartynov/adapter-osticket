@@ -11,6 +11,7 @@ uv run python docker/stand.py smoke all      # all versions, one after the other
 uv run python docker/stand.py bridge 1.18.5  # the same with the tests of osticket-ai-bridge
 uv run python docker/stand.py endpoints all  # every endpoint: emulator and all versions, one table
 uv run python docker/results.py              # that table again
+uv run python docker/stand.py weekly         # endpoints and bridge of one version, another one each week
 uv run python docker/stand.py down 1.18.5    # removes containers, networks, volume, passwords
 ```
 
@@ -38,6 +39,12 @@ own `plugin.php`.
 
 The tests in `tests/stand/bridge/` need the plugin with its `dev-only/` folder. Its test endpoints exist only on a
 stand: they need `OSTICKET_TEST_MODE=1` and a key that is generated for each stand.
+
+**Once a week:** `docker/stand.py weekly` compares the emulator with a real osTicket and the real plugin, and removes what
+it started. It needs `osticket-ai-bridge` and `support-agent-core` next to this repository. A difference, a missing
+repository or a stopped run ends with an exit code that is not 0. It took 21 minutes with `--tmpfs` on 2026-12-30.
+The workflow `real-osticket` starts it every Monday; for that, GitHub Actions must be switched on. **Before a release:**
+`endpoints all` and `bridge all`. The versions are fixed in `versions.toml`; look for new ones of osTicket before each release.
 
 ## What keeps it safe
 
