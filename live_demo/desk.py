@@ -15,7 +15,7 @@ from typing import Any, get_args
 
 import yaml
 from saf_adapter_sdk import NotFoundError
-from saf_testkit.guided import app, pictures, workspace
+from saf_testkit.guided import app, cases, pictures, workspace
 from saf_testkit.guided.desk import (
     COMMENT,
     MERGE,
@@ -185,6 +185,7 @@ class OsTicketDesk(Desk):
             },
             "picture_release": pictures.settings(STATE, unattended=unattended),
             "article_drafts": {"enabled": True},
+            "human_cases": cases.settings(STATE),
         }
         switch = {"tenants": {TENANT: {"ai_enabled": True, "customer_replies_enabled": True}}}
         (STATE / "switch.yaml").write_text(yaml.safe_dump(switch), encoding="utf-8")

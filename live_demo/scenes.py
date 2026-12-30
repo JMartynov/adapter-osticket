@@ -96,6 +96,6 @@ SCENES = common.numbered(
         picture_scene.picture("picture"),
         common.outdated("placeholder", "placeholder_more"),
         common.stops("website", "vpn"),
-        common.team(),
+        common.team("log"),
     )
 )
