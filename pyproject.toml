@@ -57,7 +57,7 @@ always = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = [".", "docker", "tests/stand", "tests/stand/endpoints"]
+pythonpath = [".", "docker", "tests", "tests/stand", "tests/stand/endpoints"]
 addopts = "-ra -m 'not osticket_docker'"
 markers = ["osticket_docker: needs Docker; run with `python docker/stand.py smoke <version>`"]
 
