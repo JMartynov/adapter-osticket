@@ -57,6 +57,7 @@ from saf_adapter_sdk import (
 
 from . import SAF_SDK_API_MAJOR, mapper, wire
 from .bridge import Bridge, is_id, ticket_path
+from .certificates import trusted
 from .changes import FieldChanges, utc_seconds
 from .client import TRANSFER_SEC, BridgeClient, Limiter, Retries, no_cookies
 from .config import (
@@ -511,9 +512,7 @@ def _moment(value: datetime | str | None) -> datetime | None:
 
 def live_http(settings: OsTicketSettings, key: str) -> httpx.AsyncClient:
     """Proxies from the environment are not used: they would see the key's requests."""
-    verify: bool | ssl.SSLContext = settings.verify_tls
-    if settings.verify_tls and settings.ca_file is not None:
-        verify = ssl.create_default_context(cafile=str(settings.ca_file))
+    verify: bool | ssl.SSLContext = trusted(settings.ca_file) if settings.verify_tls else False
     return httpx.AsyncClient(
         base_url=(settings.bridge_url or "").rstrip("/"),
         headers={"X-API-Key": key},
