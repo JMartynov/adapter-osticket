@@ -23,6 +23,18 @@ of this repository's [release](https://github.com/JMartynov/adapter-osticket/rel
 [quick start of the core](https://github.com/JMartynov/support-agent-core#quick-start). It uses made-up tickets on your own
 computer. Install only from these files: the package names are not on PyPI.
 
+## What you can do with it
+
+| You want to | Start here |
+| --- | --- |
+| Try everything without osTicket | [Claude with the emulator](docs/quick-start.md) |
+| Connect a **test copy** of osTicket with one line | [Installer](https://github.com/JMartynov/support-agent-osticket-installer) |
+| Connect it by hand | [Settings](docs/osticket-connector.md) and [examples](examples/claude-mcp/) |
+| See it with real Claude on osTicket in Docker | [Guided demo](docs/live-demo.md) |
+| Understand an error | [All errors and what helps](docs/errors.md) |
+
+Not there? [Report it](https://github.com/JMartynov/adapter-osticket/issues/new/choose), without keys and without text of real tickets.
+
 ## What it contains
 
 | Part | Purpose |

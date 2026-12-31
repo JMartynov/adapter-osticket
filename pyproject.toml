@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "osTicket adapter plugin for the Support Agent Framework (ADR-012)"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-dependencies = ["saf-adapter-sdk>=0.8,<2", "httpx>=0.27,<1", "pydantic>=2.7,<3"]
+dependencies = ["saf-adapter-sdk>=0.8,<2", "httpx>=0.27,<1", "pydantic>=2.7,<3", "truststore>=0.10,<1"]
 
 # Plugin registration (ADR-012).
 [project.entry-points."saf.adapters"]
@@ -13,8 +13,11 @@ osticket = "saf_adapter_osticket.adapter:create_adapter"
 [project.entry-points."saf.sim_backends"]
 osticket = "saf_adapter_osticket.emulator.sim_backend:create_sim_backend"
 
+[project.entry-points."saf.setups"]
+osticket = "saf_adapter_osticket.setup:Setup"
+
 [dependency-groups]
-dev = ["pytest>=8.0", "ruff>=0.6", "mypy>=1.11", "pre-commit>=3.7", "jsonschema>=4.26", "openapi-spec-validator>=0.7.2", "pyyaml>=6.0", "types-jsonschema", "types-pyyaml", "saf-ticket-sim", "saf-testkit", "pydantic>=2.9"]
+dev = ["pytest>=8.0", "ruff>=0.6", "mypy>=1.11", "pre-commit>=3.7", "jsonschema>=4.26", "openapi-spec-validator>=0.7.2", "pyyaml>=6.0", "types-jsonschema", "types-pyyaml", "saf-ticket-sim", "saf-testkit", "saf-setup", "pydantic>=2.9"]
 
 # The SDK and the ticket-sim harness live in the repository support-agent-core, checked
 # out next to this one (CI checks it out the same way, see .github/workflows/ci.yml).
@@ -25,6 +28,7 @@ saf-ticket-sim = { path = "../support-agent-core/packages/ticket-sim", editable 
 saf-core = { path = "../support-agent-core/packages/core", editable = true }
 saf-mcp-server = { path = "../support-agent-core/packages/mcp-server", editable = true }
 saf-testkit = { path = "../support-agent-core/packages/testkit", editable = true }
+saf-setup = { path = "../support-agent-core/packages/setup", editable = true }
 
 [tool.ruff]
 line-length = 100
