@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any
 
 from saf_adapter_sdk import (
@@ -43,6 +43,9 @@ _EXTENSION = re.compile(r"\.[A-Za-z][A-Za-z0-9]{0,7}\Z")
 #: Scope of a ticket whose department has none configured: nobody is a member of it.
 NO_SCOPE = "osticket-department-without-scope"
 CUT_BY_BRIDGE = "\n[This text is longer in osTicket. The end is missing here.]"
+#: Contract 1.3. At the beginning, because the core shows a model only the first part of a long
+#: text. osTicket itself has usually lost the end, so this does not send the reader there.
+INCOMPLETE = "[Not complete: the end of this text is missing.]"
 
 
 def ref(value: int | None) -> str | None:
@@ -59,6 +62,14 @@ def visible(text: str) -> str:
     """One line without control, direction or other hidden characters: the sender chose it."""
     hidden = ("Cc", "Cf", "Cs")
     return " ".join("".join(" " if unicodedata.category(c) in hidden else c for c in text).split())
+
+
+def marked(text: str, is_cut: bool, between: str = " ") -> str:
+    return f"{INCOMPLETE}{between}{text}" if is_cut else text
+
+
+def _subject(raw: wire.Ticket | wire.ListedTicket | wire.HistoryItem) -> str:
+    return marked(raw.subject, raw.subject_truncated)
 
 
 def file_name(name: str) -> str:
@@ -183,11 +194,13 @@ def _files(ticket: wire.Ticket, entries: Sequence[wire.Entry]) -> list[Canonical
     return list({f.attachment_id: f for f in files}.values())
 
 
-def _fields(ticket: wire.Ticket) -> dict[str, str]:
-    """The number of fields left out comes first, so that it is never cut itself."""
+def _fields(ticket: wire.Ticket, form: Callable[[str], str] = str) -> dict[str, str]:
+    """The number of fields left out comes first, so that it is never cut itself. ``form`` is
+    applied to each value before its mark, so that the mark stays."""
     count = ticket.fields_omitted
-    omitted = {OMITTED_FIELDS: f"{count}. {HOW_TO_SHOW}"} if count else {}
-    return omitted | ticket.custom_fields
+    omitted = {OMITTED_FIELDS: form(f"{count}. {HOW_TO_SHOW}")} if count else {}
+    cut = ticket.custom_fields_truncated
+    return omitted | {n: marked(form(v), n in cut) for n, v in ticket.custom_fields.items()}
 
 
 def customer_labels(ticket: wire.Ticket, labels: Mapping[str, str]) -> dict[str, str]:
@@ -196,15 +209,15 @@ def customer_labels(ticket: wire.Ticket, labels: Mapping[str, str]) -> dict[str,
 
 def _short_fields(ticket: wire.Ticket) -> dict[str, str]:
     return {
-        visible(name)[:MAX_FIELD_CHARS]: _short(value)
-        for name, value in list(_fields(ticket).items())[:MAX_CUSTOM_FIELDS]
+        visible(name)[:MAX_FIELD_CHARS]: value
+        for name, value in list(_fields(ticket, _short).items())[:MAX_CUSTOM_FIELDS]
     }
 
 
 def _is_incomplete(
     ticket: wire.Ticket, entries: Sequence[wire.Entry], omitted: int, settings: OsTicketSettings
 ) -> bool:
-    if omitted > 0 or any(e.body_truncated for e in entries):
+    if omitted > 0 or ticket.is_text_missing or any(e.body_truncated for e in entries):
         return True
     return settings.omitted_fields == "person" and bool(ticket.fields_omitted)
 
@@ -223,7 +236,7 @@ def bundle(
     whole = CanonicalTicketBundle(
         ticket_id=str(ticket.ticket_id),
         number=ticket.number,
-        subject=ticket.subject,
+        subject=_subject(ticket),
         status_ref=str(ticket.status_id),
         priority_ref=ref(ticket.priority_id),
         group_ref=str(ticket.department_id),
@@ -296,7 +309,7 @@ def article(raw: wire.Article, internal_scope: str) -> CanonicalKnowledgeItem:
         id=f"faq_{raw.faq_id}",
         source_type="article",
         title=raw.question,
-        body=raw.answer,
+        body=marked(raw.answer, raw.answer_truncated, "\n"),
         visibility=raw.visibility,
         acl_scope=None if raw.visibility == "public" else internal_scope,
         status="active",
@@ -310,7 +323,7 @@ def template(raw: wire.Template) -> CanonicalTemplate:
     return CanonicalTemplate(
         template_id=str(raw.template_id),
         title=raw.title,
-        body=raw.body,
+        body=marked(raw.body, raw.body_truncated, "\n"),
         group_ref=ref(raw.department_id),
         language=language(raw.language),
     )
@@ -343,7 +356,7 @@ def list_item(raw: wire.ListedTicket, scopes: Mapping[str, str]) -> TicketListIt
     return TicketListItem(
         ticket_id=str(raw.ticket_id),
         number=raw.number,
-        subject=raw.subject,
+        subject=_subject(raw),
         excerpt=raw.excerpt[:MAX_EXCERPT],
         status_ref=str(raw.status_id),
         state=raw.state,
@@ -361,7 +374,7 @@ def summary(
     return TicketSummary(
         ticket_id=str(raw.ticket_id),
         number=raw.number,
-        subject=raw.subject,
+        subject=_subject(raw),
         status_ref=str(raw.status_id),
         state=raw.state,
         same_customer=raw.same_customer,

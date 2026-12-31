@@ -19,6 +19,8 @@ from saf_adapter_osticket.emulator import requests
 from saf_adapter_osticket.emulator.model import now, stamp
 from saf_adapter_osticket.emulator.server import BridgeEmulator
 from saf_adapter_osticket.emulator.test_endpoints import TestEndpoints
+from saf_adapter_osticket.emulator.text import column
+from saf_adapter_osticket.mapper import INCOMPLETE
 
 TEXT = "Hello,\n\nplease check host, port and firewall settings.\n\nBest regards"
 GUESS = "FAKE a guess"
@@ -146,6 +148,18 @@ def test_from_the_question_to_the_status(helpdesk: Helpdesk) -> None:
         again = await flow.ask("read_ticket:messages", ticket_id=helpdesk.home)
         assert [entry["kind"] for entry in again["entries"]] == ["client", "staff"]
         assert await flow.status(helpdesk.office) == []
+
+    play(helpdesk, chat)
+
+
+def test_the_model_sees_that_an_article_was_cut(helpdesk: Helpdesk) -> None:
+    helpdesk._article("Printer manual", column("<p>Install the printer.</p>" + "word " * 20_000))
+
+    async def chat(flow: ReplyFlow) -> None:
+        known = await flow.ask("search_knowledge", query="install printer")
+        texts = {article["kb_id"]: article["text"] for article in known["results"]}
+        shown = texts["faq_2"]
+        assert INCOMPLETE in shown and "Install the printer." in shown and len(shown) < 1500
 
     play(helpdesk, chat)
 

@@ -7,7 +7,8 @@
 ``metadata_timeout_after_commit``, ``metadata_silent`` (field changes), ``busy``, ``server_error``.
 ``search_busy``, ``search_timeout`` (searches with a text).
 Permanent: ``rate_limit``, ``html_answers``, ``bridge_missing``, ``many_related``,
-``index_incomplete``, ``contract_1_0`` (an older plugin without the search).
+``index_incomplete``, ``contract_1_0`` (an older plugin without the search), ``contract_1_2``
+(an older plugin that does not say when the end of a text is missing).
 """
 
 from __future__ import annotations
@@ -99,6 +100,10 @@ def _of_method(request: httpx.Request, route: Route) -> tuple[frozenset[str], Ha
     return route.methods[request.method]
 
 
+#: The requests that change a ticket. Some that only read are a ``POST``, too.
+WRITES = ("/notes", "/metadata", "/replies")
+
+
 class BridgeEmulator(Reading, Searching, Notes, FieldChanges, Replies):
     def __init__(self, settings: EmulatorSettings | None = None) -> None:
         super().__init__(settings)
@@ -124,6 +129,8 @@ class BridgeEmulator(Reading, Searching, Notes, FieldChanges, Replies):
     def handle(self, request: httpx.Request) -> httpx.Response:
         """One transaction, so that several processes can share a file. A lost answer
         (``TransportError``) loses nothing that was stored."""
+        if request.url.path.endswith(WRITES) and self._fault("write_not_sent"):
+            raise httpx.ConnectError("emulated: no connection", request=request)
         try:
             with self.desk.store.transaction(httpx.TransportError):
                 return self._handled(request)

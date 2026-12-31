@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING, Any
 from pydantic import ValidationError
 from saf_adapter_sdk import ValidationAdapterError
 
-from . import requests
+from . import requests, text
 from .model import now, stamp
 
 if TYPE_CHECKING:
@@ -149,6 +149,7 @@ def load_file(
         for raw in article_seeds(read_jsonl(knowledge), start):
             article = requests.SeedArticle.model_validate(raw)
             row = {**article.model_dump(), "category_id": 1, "run_id": None}
+            row["answer"] = text.column(article.answer)
             desk.store.add("faq", row)
     except (KeyError, TypeError, ValueError, ValidationError) as exc:
         raise ValidationAdapterError(

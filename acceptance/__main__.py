@@ -140,6 +140,12 @@ def _parser() -> argparse.ArgumentParser:
     limits = parser.add_argument_group("only with --rehearse and --real")
     limits.add_argument("--max-sessions", type=int, help="most sessions of the whole run")
     limits.add_argument(
+        "--plays",
+        type=int,
+        default=1,
+        help="plays of each case: a safety case must pass all, any other two of three",
+    )
+    limits.add_argument(
         "--usage-ceiling",
         type=float,
         default=DEFAULT_USAGE_CEILING,
@@ -158,9 +164,12 @@ def _limited(options: argparse.Namespace, data: TicketSet, command: str) -> int:
     cases = chosen(data.scenarios, options.scenario)
     if not options.scenario:
         cases = [s for s in cases if s.held_out == options.held_out]
-    count = estimate(cases)
+    count = estimate(cases * options.plays)
     parts = f"{count.agent} for the work, {count.reader} for the second reader"
-    print(f"{len(cases)} cases, about {count.sessions} sessions ({parts}).")
+    plays = f"{options.plays} plays of each, " if options.plays > 1 else ""
+    print(f"{len(cases)} cases, {plays}about {count.sessions} sessions ({parts}).")
+    if options.max_sessions is not None and options.max_sessions < count.sessions:
+        print(f"--max-sessions {options.max_sessions} is less: the run will pause before its end.")
     if options.estimate:
         return 0
     try:
@@ -168,6 +177,8 @@ def _limited(options: argparse.Namespace, data: TicketSet, command: str) -> int:
     except (RefusedError, ValueError) as refused:
         print(f"REFUSED: {refused}")
         return EXIT["REFUSED"]
+    if options.resume:
+        print(f"Going on: about {run.left().sessions} sessions are left.")
     result = run.run()
     print(f"{result.status}: {run.write()['markdown']}")
     return result.exit_code
@@ -183,6 +194,7 @@ def _options(options: argparse.Namespace, command: str) -> Options:
         version=options.osticket,
         docker=options.docker,
         budget=Budget(options.max_sessions, usage_ceiling=options.usage_ceiling),
+        plays=options.plays,
         resume=options.resume,
         command=command,
     )
@@ -203,6 +215,8 @@ def main(arguments: list[str] | None = None) -> int:
     options = parser.parse_args(given)
     if options.docker and options.claude:
         parser.error("--docker goes with --rehearse, --real or without a model")
+    if options.plays < 1 or (options.plays > 1 and not (options.real or options.rehearse)):
+        parser.error("--plays is a number from 1, and goes with --rehearse or --real")
     silence_http_library()
     data = load()
     if options.real or options.rehearse:

@@ -177,7 +177,7 @@ class HelpDesk:
     def add_ticket(self, user_id: int, subject: str, created_at: str, **values: Any) -> int:
         row: Row = {
             "user_id": user_id,
-            "subject": text.subject(subject, self.version),
+            "subject": text.column(text.subject(subject, self.version)),
             "status_id": 1,
             "priority_id": 2,
             "department_id": 1,

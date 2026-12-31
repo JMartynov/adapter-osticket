@@ -74,6 +74,8 @@ class Sweep(NamedTuple):
 
 #: The stands have this field, and their setting ``custom_fields`` does not name it.
 UNREADABLE_FIELD = "internal_remark"
+#: Fault -> the contract of an older plugin.
+OLDER = {"contract_1_0": "1.0", "contract_1_2": "1.2"}
 #: The kinds osTicket sees in the headers of a mail.
 MAIL_KINDS = ("auto_reply", "bulk", "bounce", "other")
 
@@ -89,7 +91,7 @@ class Reading(BridgeState):
         warnings += [] if text.has_composer(version) else ["intl_missing"]
         return 200, {
             "ok": True,
-            "contract": "1.0" if old_plugin else "1.2",
+            "contract": next((OLDER[f] for f in self.faults if f in OLDER), "1.3"),
             "bridge_version": "0.0.0-emulator",
             "osticket_version": version,
             "php_version": "8.4.0",
@@ -198,6 +200,7 @@ class Reading(BridgeState):
         body = {
             **{name: ticket[name] for name in _TICKET_FIELDS},
             **self._custom_fields(ticket),
+            **self._mark("subject", text.is_column_full(ticket["subject"])),
             "ticket_id": ticket["id"],
             "state": self.desk.state(ticket),
             "is_answered": bool(entries) and entries[-1]["kind"] == "staff",
@@ -220,6 +223,7 @@ class Reading(BridgeState):
                 "organization_id": user["organization_id"],
                 "is_vip": user["is_vip"],
                 "facts": {},
+                **self._mark("facts", []),
             },
             "entries": [self._entry(e) for e in entries[-limit:]],
             "older_entries_omitted": max(len(entries) - limit, 0),
@@ -231,7 +235,8 @@ class Reading(BridgeState):
         sent = {n: v for n, v in given.items() if n != UNREADABLE_FIELD}
         omitted = bool(given.get(UNREADABLE_FIELD)) + (ticket["on_hold"] and not self.hold_field)
         count = {} if "contract_1_0" in self.faults else {"fields_omitted": omitted}
-        return {"custom_fields": sent, **count}
+        cut = [name for name, value in sent.items() if text.is_column_full(value)]
+        return {"custom_fields": sent, **count, **self._mark("custom_fields", cut)}
 
     def _entries(self, call: Call) -> Answer:
         query = call.query("before", "limit")
@@ -309,6 +314,7 @@ class Reading(BridgeState):
         items = [
             {**_only(t, names), "ticket_id": t["id"], "state": self.desk.state(t)}
             | {"same_customer": same}
+            | self._mark("subject", text.is_column_full(t["subject"]))
             for same, t in found[:limit]
         ]
         return 200, {
@@ -368,6 +374,7 @@ class Reading(BridgeState):
         items = [
             {"faq_id": r["id"], **_only(r, names), **_LANGUAGE, "topic_ids": []}
             | {"answer": text.plain(r["answer"], "html")}
+            | self._mark("answer", text.is_column_full(r["answer"]))
             for r in page
         ]
         return 200, {"ok": True, "items": items, "has_more": more}
@@ -379,6 +386,7 @@ class Reading(BridgeState):
         items = [
             {"template_id": r["id"], **_only(r, names), **_LANGUAGE}
             | {"body": text.plain(r["body"], "html")}
+            | self._mark("body", text.is_column_full(r["body"]))
             for r in page
         ]
         return 200, {"ok": True, "items": items, "has_more": more}

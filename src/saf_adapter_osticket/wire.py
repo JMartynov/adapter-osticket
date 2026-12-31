@@ -112,6 +112,8 @@ class Ticket(Wire):
     ticket_id: Id
     number: str
     subject: str
+    #: Contract 1.3, like every mark of this kind: an older plugin does not send it.
+    subject_truncated: bool = False
     state: TicketState
     status_id: Id
     priority_id: Id | None
@@ -131,9 +133,15 @@ class Ticket(Wire):
     #: Active ones; they get every public reply that staff write in osTicket.
     collaborator_count: int = Field(ge=0)
     custom_fields: dict[str, str]
+    #: Contract 1.3. Names of the fields whose end is missing.
+    custom_fields_truncated: frozenset[str] = frozenset()
     #: Contract 1.2. ``None``: an older plugin, which does not count them.
     fields_omitted: int | None = Field(default=None, ge=0)
     form_attachments: list[File]
+
+    @property
+    def is_text_missing(self) -> bool:
+        return self.subject_truncated or bool(self.custom_fields_truncated)
 
 
 class Customer(Wire):
@@ -192,6 +200,7 @@ class HistoryItem(Wire):
     ticket_id: Id
     number: str
     subject: str
+    subject_truncated: bool = False
     state: TicketState
     status_id: Id
     same_customer: bool
@@ -217,6 +226,7 @@ class ListedTicket(Wire):
     ticket_id: Id
     number: str
     subject: str
+    subject_truncated: bool = False
     excerpt: str
     state: TicketState
     status_id: Id
@@ -255,6 +265,7 @@ class Article(Wire):
     category_id: Id
     question: str
     answer: str
+    answer_truncated: bool = False
     visibility: Literal["public", "internal"]
     language: str
     updated_at: AwareDatetime
@@ -269,6 +280,7 @@ class Template(Wire):
     template_id: Id
     title: str
     body: str
+    body_truncated: bool = False
     department_id: Id | None
     language: str
 

@@ -17,8 +17,8 @@ import re
 import time
 import uuid
 from collections import deque
-from collections.abc import AsyncGenerator, Awaitable, Callable, Mapping
-from contextlib import asynccontextmanager
+from collections.abc import AsyncGenerator, Awaitable, Callable, Iterator, Mapping
+from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
 from enum import Enum
 from http.cookiejar import CookieJar, DefaultCookiePolicy
@@ -34,6 +34,7 @@ from saf_adapter_sdk import (
     RateLimitProfile,
     TransientNetworkError,
     ValidationAdapterError,
+    WriteNotSentError,
     WriteTimeoutUnknownOutcome,
 )
 
@@ -62,6 +63,15 @@ RETRY_STATUS = frozenset({429, 502, 503, 504})
 #: Certainly before the request left: nothing can be stored.
 _NOT_SENT = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout, httpx.UnsupportedProtocol)
 _ID = re.compile(r"/(?!v1/)[^/]*\d[^/]*(?=/|$)")
+
+
+@contextmanager
+def before_the_write() -> Iterator[None]:
+    """For the reads and checks before a write: if one gets no answer, the write was not sent."""
+    try:
+        yield
+    except TransientNetworkError as exc:
+        raise WriteNotSentError("no answer before the write, nothing was sent") from exc
 
 
 class _Failure(Enum):
@@ -207,12 +217,13 @@ class BridgeClient:
             await self.before_use()
 
     async def _once(self, request: _Request, model: type[A]) -> A:
-        await self._check_use(request.path)
-        if self.before_write is not None:
-            await self.before_write()
+        with before_the_write():
+            await self._check_use(request.path)
+            if self.before_write is not None:
+                await self.before_write()
         response = await self._try(request)
         if response is _Failure.NOT_SENT:
-            raise TransientNetworkError("request not sent, nothing stored")
+            raise WriteNotSentError("no connection, nothing was sent")
         if isinstance(response, _Failure):
             raise WriteTimeoutUnknownOutcome(request.correlation_id)
         return _written(response, request, model)

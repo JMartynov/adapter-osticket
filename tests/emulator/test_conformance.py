@@ -85,7 +85,11 @@ def _emulator_of(adapter: TicketSystemAdapter) -> Any:
 
 
 def factory(config: Mapping[str, Any]) -> TicketSystemAdapter:
-    adapter = create_adapter(config)
+    given = dict(config)
+    page = given.pop("changes_page", None)
+    adapter = create_adapter(given)
+    if page is not None:
+        adapter.changes_page = page
     desk = _emulator_of(adapter).desk
     rows = desk.store.rows["ticket"]
     rows[HIDDEN]["department_id"] = 2
@@ -133,6 +137,8 @@ def target(tmp_path: Path, version: str, on: bool) -> ConformanceTarget:
         metadata_change=change if on else None,
         same_customer_ticket_id="2",
         search=SearchExample(("support",), "start", "1", str(HIDDEN)),
+        not_sent_config=fault("write_not_sent"),
+        changes_config={**config, "changes_page": 2},
     )
 
 

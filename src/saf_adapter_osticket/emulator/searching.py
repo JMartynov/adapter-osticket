@@ -129,6 +129,7 @@ class Searching(BridgeState):
         first = self.desk.plain(messages[0]) if messages else ""
         waiting = (e["created_at"] for e in messages if e["id"] > answered)
         return {name: ticket[name] for name in _ITEM_FIELDS} | {
+            **self._mark("subject", text.is_column_full(ticket["subject"])),
             "ticket_id": ticket["id"],
             "state": self.desk.state(ticket),
             "excerpt": " ".join(first.split())[:_EXCERPT],

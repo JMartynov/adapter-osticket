@@ -26,6 +26,7 @@ from saf_adapter_sdk import (
     StaleContextError,
     TransientNetworkError,
     ValidationAdapterError,
+    WriteNotSentError,
     WriteTimeoutUnknownOutcome,
 )
 
@@ -113,8 +114,8 @@ PROXY = (400, 401, 403, 404, 405, 408, 409, 410, 413, 422, 499)
         (httpx.ReadTimeout("x"), WriteTimeoutUnknownOutcome),
         (httpx.RemoteProtocolError("x"), WriteTimeoutUnknownOutcome),
         (httpx.WriteError("x"), WriteTimeoutUnknownOutcome),
-        (httpx.ConnectError("x"), TransientNetworkError),
-        (httpx.ConnectTimeout("x"), TransientNetworkError),
+        (httpx.ConnectError("x"), WriteNotSentError),
+        (httpx.ConnectTimeout("x"), WriteNotSentError),
     ],
 )
 def test_a_write_is_sent_once(answer: httpx.Response | Exception, error: type[Exception]) -> None:

@@ -113,7 +113,7 @@ def test_one_item(bridge: Bridge, run: Run, word: str) -> None:
 
 def test_health_names_the_new_function(bridge: Bridge) -> None:
     health = bridge.get("/health").body
-    assert (health["contract"], health["capabilities"]["ticket_search"]) == ("1.2", True)
+    assert (health["contract"], health["capabilities"]["ticket_search"]) == ("1.3", True)
 
 
 # ----------------------------------------------------------------------------------- filters

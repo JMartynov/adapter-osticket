@@ -26,7 +26,7 @@ from saf_adapter_sdk import (
 
 from . import wire
 from .bridge import Bridge, is_id, ticket_path
-from .client import BridgeClient
+from .client import BridgeClient, before_the_write
 from .errors import BRIDGE_FIELDS, FIELDS, SWITCHES, translated
 
 PLAN_ATTEMPTS = 3
@@ -132,11 +132,12 @@ class FieldChanges:
         self, request: MetadataChangeRequest, still_allowed: StillAllowed | None = None
     ) -> WriteResult:
         path = ticket_path(request.ticket_id)
-        _require_enabled(request, await self.fields())
-        _check_values(request)
-        body = _apply_body(request)
-        action = await self._bridge.action()
-        await self._check_test_target(request.test_only)
+        with before_the_write():
+            _require_enabled(request, await self.fields())
+            _check_values(request)
+            body = _apply_body(request)
+            action = await self._bridge.action()
+            await self._check_test_target(request.test_only)
 
         def before() -> None:  # directly before writing; the bridge checks the time too
             if expired(request.not_after):

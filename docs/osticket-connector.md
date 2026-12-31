@@ -123,7 +123,7 @@ The names in the middle are those of the bridge. osTicket's own words end there.
 
 | Answer to a write | Result |
 | --- | --- |
-| No connection | `TransientNetworkError`, nothing stored |
+| No connection | `WriteNotSentError`: nothing was sent |
 | Lost answer; any answer that is not the bridge's JSON, also 401, 403, 404, 408 or 410; a refusal without `stored: no` | `WriteTimeoutUnknownOutcome` |
 | 5xx of the bridge with `stored: no` | `TransientNetworkError`, nothing stored |
 | 429; `BUSY` with `stored: no` | `RateLimitError`, nothing stored |
@@ -250,6 +250,26 @@ Two more limits matter for long tickets:
 - 100 messages are one request. 2,000 messages are 20 requests, the whole default `rate_limit` for 10 seconds, so reading
   the same ticket again, or another one, can wait. On the test stands with 1.18.5 and 1.16.6, 2,000 messages took about 2 to 4
   seconds (2026-12-24, made-up messages, other work on the same computer).
+
+**Texts that osTicket itself has cut.** osTicket keeps articles, canned responses, subjects and form fields in database columns
+of 65,535 bytes, HTML included. The end of a longer text is lost there without an error. We tried it on 1.18.5 (2026-12-30): saving an article and a canned response of 70,000 characters with osTicket's own code
+reported success, and 65,535 bytes were stored. A plugin with contract 1.3 names such texts, and the connector
+puts this line before them: `[Not complete: the end of this text is missing.]`
+
+- **Articles and canned responses** keep working, with the line as their first words. An article gets it with the next
+  synchronisation.
+- **A ticket** with such a subject or form field also gets `is_source_incomplete`: it goes to a person, and no customer reply
+  is prepared for it (`conversation_too_long`).
+- **An older plugin** cannot say it. Then nothing is marked, as before.
+- A text that just fits (65,532 to 65,535 bytes) is marked as well: nobody can tell it from a cut one.
+- **What to do:** split the article in osTicket. The lost end is not in the database any more.
+
+Decision (2026-12-30): the mark is part of the text, not a new field of the adapter interface. The interface has no place for
+it in an article or a canned response, and ticket messages have done it this way from the start. With a new field, every adapter and
+every place that shows an article would have to change, and a place that forgets it would show a cut article as complete. The
+line stands at the **beginning**, unlike that of a message: the server shows a model only the first part of a long article
+(at most 1,200 characters), so it would never see a mark at the end. The price: the words of this line are
+found by a search of the articles, too, but only for articles that are cut.
 
 **Form fields.** The plugin sends only the fields that its setting `custom_fields` names (default: none). With contract 1.2 it
 also says how many filled fields it left out, never their names or values. The connector shows the number among the

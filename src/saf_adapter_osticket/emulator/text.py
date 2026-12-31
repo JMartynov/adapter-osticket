@@ -9,6 +9,8 @@ from html.parser import HTMLParser
 
 MAX_BYTES = 60_000
 MAX_ANSWER_CHARS = 100_000
+#: A database column of the type TEXT: articles, canned responses, subjects and form fields.
+COLUMN_BYTES = 65_535
 MARK = re.compile(r"\n{0,2}\[ref:([A-Za-z0-9._:-]{8,128})\]\Z")
 #: Removed by osTicket's emoji filter in every version, or stored as ``????``.
 _ALWAYS = (
@@ -101,6 +103,16 @@ def subject(value: str, version: str) -> str:
     for char in lost(kept, version):
         kept = kept.replace(char, "")
     return kept.strip()
+
+
+def column(value: str) -> str:
+    """What such a column keeps: the end of a longer text is lost, without an error."""
+    return value.encode()[:COLUMN_BYTES].decode(errors="ignore")
+
+
+def is_column_full(stored: str) -> bool:
+    """The bridge's sign for a lost end (contract 1.3): no room for one more character."""
+    return 0 <= COLUMN_BYTES - len(stored.encode()) < 4
 
 
 def stored(text: str) -> str:

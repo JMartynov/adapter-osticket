@@ -31,6 +31,7 @@ from saf_adapter_sdk import (
 from . import mapper, wire
 from .bridge import Bridge, is_id, ticket_path
 from .changes import expired, utc_seconds
+from .client import before_the_write
 from .config import CustomerReplySettings, OsTicketSettings
 
 MAX_OWN_NOTES = 1000
@@ -144,13 +145,14 @@ class CustomerReplies:
     ) -> ReplyRef:
         """One POST. The bridge does the steps of the interface under its ticket lock: look for
         the reply, compare version, conversation and addresses, check the time, send once."""
-        settings = await self._require()
-        path = ticket_path(request.ticket_id)
-        await self._check_text(request.text)
-        client = await self._bridge.action()
-        test_only = self._test_only(request)
-        if test_only:
-            await self._check_test_target(request.recipient_ref, settings)
+        with before_the_write():
+            settings = await self._require()
+            path = ticket_path(request.ticket_id)
+            await self._check_text(request.text)
+            client = await self._bridge.action()
+            test_only = self._test_only(request)
+            if test_only:
+                await self._check_test_target(request.recipient_ref, settings)
         body = _reply_body(request, test_only)
 
         def before() -> None:  # directly before the post; the bridge checks the time too

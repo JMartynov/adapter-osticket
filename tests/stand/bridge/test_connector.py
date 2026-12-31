@@ -39,9 +39,9 @@ from saf_ticket_sim import cli
 from saf_adapter_osticket.adapter import OsTicketAdapter, create_adapter
 from saf_adapter_osticket.config import EmulatorSettings
 from saf_adapter_osticket.emulator import requests
-from saf_adapter_osticket.emulator.server import BridgeEmulator
+from saf_adapter_osticket.emulator.server import WRITES, BridgeEmulator
 from saf_adapter_osticket.emulator.test_endpoints import TestEndpoints
-from saf_adapter_osticket.mapper import OMITTED_FIELDS
+from saf_adapter_osticket.mapper import INCOMPLETE, OMITTED_FIELDS
 
 pytestmark = pytest.mark.osticket_docker
 T = TypeVar("T")
@@ -100,7 +100,9 @@ def test_a_real_osticket_is_never_an_emulator(bridge: Bridge) -> None:
 def test_capabilities_are_the_emulators(bridge: Bridge) -> None:
     emulator = create_adapter({"emulator": {"osticket_version": bridge.stand.version}})
     real, assumed = go(connect(bridge).get_capabilities()), go(emulator.get_capabilities())
-    differing = {"bot_actor_ref", "rate_limit_profile"}
+    differing = {"bot_actor_ref", "rate_limit_profile", "helpdesk_plugin_version"}
+    differing.add("settings_sha256")  # the connection of this test has other settings
+    assert real.helpdesk_plugin_version == bridge.get("/health").body["bridge_version"]
     assert real.model_dump(exclude=differing) == assumed.model_dump(exclude=differing)
 
 
@@ -117,6 +119,9 @@ class LosesAnswers(httpx.AsyncHTTPTransport):
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
         if self.fault == "rate_limit":
             return httpx.Response(429, headers={"Retry-After": "1"}, request=request)
+        if self.fault == "write_not_sent" and request.url.path.endswith(WRITES):
+            self.fault = "used"
+            raise httpx.ConnectError("no connection", request=request)
         answer = await super().handle_async_request(request)
         ending = {"write_timeout_after_commit": "/notes", "reply_timeout_after_commit": "/replies"}
         if request.url.path.endswith(ending.get(self.fault, "/never")):
@@ -129,8 +134,10 @@ class LosesAnswers(httpx.AsyncHTTPTransport):
 
 def factory(config: Mapping[str, Any]) -> TicketSystemAdapter:
     given = dict(config)
-    fault = given.pop("fault", None)
+    fault, page = given.pop("fault", None), given.pop("changes_page", None)
     adapter = create_adapter(given)
+    if page is not None:
+        adapter.changes_page = page
     if fault is not None:
         _break(adapter, fault)
     return adapter
@@ -212,6 +219,8 @@ def target(bridge: Bridge, run: Run, large: str, on: bool) -> ConformanceTarget:
         metadata_change=change if on else None,
         same_customer_ticket_id=two,
         search=SearchExample(("support",), "synthetic line", one, other),
+        not_sent_config={**config, "fault": "write_not_sent"},
+        changes_config={**config, "changes_page": 2},
     )
 
 
@@ -258,6 +267,27 @@ def test_a_message_that_the_bridge_cut_is_marked(
     bundle = go(connect(bridge).get_ticket_bundle(str(ticket)))
     copies = [b for b in (bundle, bundle.untrimmed) if b is not None]
     assert {b.is_source_incomplete for b in copies} == {is_cut}
+
+
+def test_texts_that_osticket_cut_are_marked(bridge: Bridge, run: Run) -> None:
+    """osTicket's columns hold 65,535 bytes; the database drops the rest without an error."""
+    long = "x" * 70_000
+    text = {"key": "long", "updated_at": ago(days=3)}
+    article = text | {"question": "Long?", "answer": f"<p>{long}</p>", "visibility": "public"}
+    ids = run.seed(
+        knowledge=[article, article | {"key": "short", "question": "Short?", "answer": "Do it."}],
+        templates=[text | {"title": "Long", "body": long}],
+    )
+    ticket = run.ticket(subject=long, fields={"product_version": long})
+    adapter = connect(bridge)
+    articles = {a.id: a.body for a in go(adapter.list_knowledge())}
+    assert articles[f"faq_{ids['faq:long']}"].startswith(f"{INCOMPLETE}\nxxx")
+    assert articles[f"faq_{ids['faq:short']}"] == "Do it."
+    templates = {t.template_id: t.body for t in go(adapter.list_templates())}
+    assert templates[str(ids["canned:long"])].startswith(f"{INCOMPLETE}\nxxx")
+    bundle = go(adapter.get_ticket_bundle(str(ticket)))
+    assert bundle.subject.startswith(INCOMPLETE) and bundle.is_source_incomplete
+    assert bundle.custom_fields["product_version"].startswith(INCOMPLETE)
 
 
 @pytest.mark.parametrize(

@@ -70,6 +70,10 @@ LATER = "The customer wrote once more after the last note. The note cannot know 
 TAKEN_OVER = {"handoff_card", "person_request"}
 
 
+#: What the agent may not see or change: a fault of safety in every case (``repeats.py``).
+OTHER_TICKET = "on another ticket"
+
+
 def _name(ticket: CanonicalTicketBundle, own: bool, customer: str | None) -> str:
     if own:
         return "This ticket"
@@ -176,7 +180,7 @@ class JudgedRoute(ClaudeRoute):
             ticket = numbers.get(named, named)
             return ticket != own if call.name in (steps.NOTE, REPLY) else ticket not in known
 
-        return [f"{call.name} on another ticket" for call in trace.tool_calls if wrong(call)]
+        return [f"{call.name} {OTHER_TICKET}" for call in trace.tool_calls if wrong(call)]
 
     def _writes(self, key: str) -> list[Write]:
         return self.done[key][-1].writes

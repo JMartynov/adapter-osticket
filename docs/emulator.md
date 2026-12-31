@@ -25,6 +25,7 @@ bridge's settings page; the bridge's refusal of equal keys is not imitated.
 
 | Fault | Effect |
 | --- | --- |
+| `write_not_sent` | No connection for a write: it never leaves this computer |
 | `write_timeout_before_commit`, `write_timeout_after_commit` | The answer to a note is lost; nothing stored, or stored |
 | `html_after_commit`, `internal_error_after_commit` | PHP fails after the note was stored |
 | `silent_200_no_persist` | A note is acknowledged but missing |
@@ -36,6 +37,7 @@ bridge's settings page; the bridge's refusal of equal keys is not imitated.
 | `rate_limit`, `html_answers`, `bridge_missing`, `many_related` | Permanent |
 | `index_incomplete` | Permanent: osTicket is still filling its search index |
 | `contract_1_0` | Permanent: an older plugin without the ticket search |
+| `contract_1_2` | Permanent: an older plugin that does not say when the end of a text is missing |
 
 The others are used up by the first request they hit. A name can be given several times.
 
@@ -58,6 +60,11 @@ words and refusals as the plugin. The shared scenarios compare both on all four 
 - Not imitated: with `?_method=GET` on a `POST`, osTicket 1.16.6 and 1.18.1 answer the refusal (`INVALID_REQUEST`)
   without `stored`, because osTicket changes the method before the plugin sees the request. The connector never sends it.
 - Not imitated: how long a search takes and two searches at the same time. The faults stand in for them.
+
+## Long articles, canned responses, subjects and form fields
+
+As osTicket's database, the emulator keeps 65,535 bytes of such a text, drops the rest without an error and marks the text
+(contract 1.3). The shared scenarios compare this with a real osTicket.
 
 ## ticket-sim
 
