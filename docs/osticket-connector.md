@@ -314,7 +314,7 @@ Not tested, as of 2026-12-30:
 | A broken network: lost answers are produced in the connector's own HTTP client | Maintainer | Before the first real customer |
 | Real mail delivery: the stands catch every mail. osTicket does not report it, so `delivery` is `unknown` | Administrator | Before replies to real customers |
 | Limits and speed on a customer's server. `rate_limit` and `reconcile_window_sec` (180) are assumptions | Administrator | Before the first real customer |
-| The automatic checks on GitHub, with the weekly comparison with a real osTicket: none has run there yet ([core #45](https://github.com/JMartynov/support-agent-core/issues/45)) | Maintainer | When GitHub Actions is switched on |
+| The automatic checks on GitHub, with the weekly comparison with a real osTicket: none has run there yet ([core #5](https://github.com/JMartynov/support-agent-core/issues/5)) | Maintainer | When GitHub Actions is switched on |
 
 **Maintainer** is the owner of this repository, **administrator** the person who runs an installation. No calendar dates are
 set.
