@@ -136,7 +136,7 @@ class DockerHelpdesk:
         if found:
             raise HelpdeskError(
                 f"a stand for {version} exists already ({', '.join(found)}). If nobody uses it:"
-                f" python docker/stand.py down {version}"
+                f" python docker/stand.py down {version} --runs"
             )
 
     def close(self) -> None:
@@ -147,7 +147,8 @@ class DockerHelpdesk:
             self.one.down()
         except docker.StandError as error:
             raise HelpdeskError(
-                f"the stand could not be removed: python docker/stand.py down {self.one.version}"
+                "the stand could not be removed: python docker/stand.py down"
+                f" {self.one.version} --runs"
             ) from error
 
     # ------------------------------------------------------------------ setting up

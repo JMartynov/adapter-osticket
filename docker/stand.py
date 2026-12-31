@@ -6,10 +6,11 @@
     python docker/stand.py bridge 1.18.5    (or: bridge all) tests osticket-ai-bridge
     python docker/stand.py endpoints all    every endpoint, emulator and versions, one table
     python docker/stand.py weekly           endpoints and bridge of this week's version
-    python docker/stand.py down 1.18.5      (or: down all)
+    python docker/stand.py down 1.18.5      (or: down all) [--runs]
 
 ``smoke``, ``bridge``, ``endpoints`` and ``weekly`` refuse to touch a stand that exists
-already; ``--replace`` removes it first.
+already; ``--replace`` removes it first. ``down`` leaves the stands of acceptance runs and demos
+alone, because a killed run looks like a working one; ``--runs`` removes them, too.
 
 Local tests only: ports are bound to 127.0.0.1 and all mail stays in Mailpit. Every Docker object
 carries the prefix ``saf-ost-``; nothing else is touched. Needs only Python's standard library.
@@ -294,8 +295,8 @@ def _in_the_way(found: Sequence[str], *, replace: bool) -> str:
     if runs:  # it holds the ports, and ``--replace`` would not remove it
         return (
             f"stands of acceptance runs exist: {runs}. Wait for their end. If nobody uses them:"
-            " python docker/stand.py down <version>. This also deletes the usual stand of that"
-            " version and its data"
+            " python docker/stand.py down <version> --runs. This also deletes the usual stand of"
+            " that version and its data"
         )
     if replace or not found:
         return ""
@@ -369,11 +370,17 @@ def _up(versions: Sequence[str], options: argparse.Namespace) -> int:
 
 
 def _down(versions: Sequence[str], options: argparse.Namespace) -> int:
-    """Also the stands of runs that were killed before they could remove them."""
+    """The usual stand. With ``--runs`` also those of runs that were killed before they could remove
+    them: Docker shows no difference between these and the stand of a run that still works."""
     for version in versions:
-        runs = [name.partition(_RUN)[2] for name in existing(version) if _RUN in name]
-        for run in ["", *runs]:
-            Stand(version, tmpfs=options.tmpfs, run=run).down()
+        runs = [name for name in existing(version) if _RUN in name]
+        if runs and not options.runs:
+            print(
+                f"left alone, somebody may be using them: {', '.join(runs)}. If nobody does:"
+                f" python docker/stand.py down {version} --runs"
+            )
+        for name in ["", *(runs if options.runs else [])]:
+            Stand(version, tmpfs=options.tmpfs, run=name.partition(_RUN)[2]).down()
     return 0
 
 
@@ -401,6 +408,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("version", nargs="?", help="a version, or 'all'")
     parser.add_argument("--tmpfs", action="store_true", help="keep the database in memory")
     parser.add_argument("--replace", action="store_true", help="tests: delete an existing stand")
+    parser.add_argument("--runs", action="store_true", help="down: also stands of killed runs")
     options = parser.parse_args(argv)
     try:
         if options.version is None and options.command not in FOR_ALL:

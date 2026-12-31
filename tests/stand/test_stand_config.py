@@ -62,13 +62,22 @@ def test_every_docker_object_has_the_prefix(tmp_path: Path) -> None:
     assert one.write_env()["OST_IMAGE"] == "saf-ost-osticket:1.18.5"
 
 
-def test_down_removes_also_the_stands_of_runs(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_down_removes_the_stands_of_runs_only_when_asked(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Seen once: it removed the stand of a demo that was still playing."""
     named = "saf-ost-1-18-1\nsaf-ost-1-18-1-run-ab12\nsaf-ost-1-18-5-run-cd34\nother\n"
     removed: list[str] = []
     monkeypatch.setattr(stand, "_run", lambda command: named)
     monkeypatch.setattr(stand.Stand, "down", lambda self: removed.append(self.project))
     assert stand.main(["down", "1.18.1"]) == 0
+    assert removed == ["saf-ost-1-18-1"]
+    said = capsys.readouterr().out
+    assert "saf-ost-1-18-1-run-ab12" in said and "--runs" in said and "cd34" not in said
+    removed.clear()
+    assert stand.main(["down", "1.18.1", "--runs"]) == 0
     assert removed == ["saf-ost-1-18-1", "saf-ost-1-18-1-run-ab12"]
+    assert capsys.readouterr().out == ""
 
 
 def test_down_works_without_the_plugin_folder(
