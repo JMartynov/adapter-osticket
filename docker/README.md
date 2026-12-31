@@ -16,7 +16,8 @@ uv run python docker/stand.py down 1.18.5    # removes containers, networks, vol
 ```
 
 `smoke` and `bridge` refuse to run while a stand of that version exists, because they would delete its data; `--replace`
-allows it. `down` needs a version or `all`.
+allows it. `down` needs a version or `all`. It leaves the stands of acceptance runs and demos alone and names them; add
+`--runs` to remove those of killed runs, when nobody uses one.
 
 `--tmpfs` keeps the database in memory. Needed: Docker with Compose 2.24 or later, Python 3.11.
 
