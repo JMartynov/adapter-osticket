@@ -189,6 +189,22 @@ def test_warnings_are_explained_and_unknown_ones_left_out() -> None:
     assert found[2:] == list(WARNINGS)
 
 
+@pytest.mark.parametrize(
+    ("count", "expected"),
+    [
+        ({"public": 0, "internal": 0}, ["articles_none"]),
+        ({"public": 0, "internal": 4}, ["articles_internal"]),
+        ({"public": 2, "internal": 4}, ["articles"]),
+        (None, []),  # an older plugin
+        ({"public": "2", "internal": None}, []),
+    ],
+)
+def test_the_articles_are_counted(count: object, expected: list[str]) -> None:
+    health = HEALTH | {"articles": count}
+
+    assert codes(lambda _: httpx.Response(200, json=health))[2:] == expected
+
+
 def test_switched_on_replies_are_a_warning() -> None:
     capabilities = {"notes": True, "customer_replies": True, "apply_fields": []}
     health = HEALTH | {"capabilities": capabilities}

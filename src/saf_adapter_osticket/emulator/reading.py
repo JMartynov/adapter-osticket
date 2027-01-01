@@ -112,8 +112,13 @@ class Reading(BridgeState):
                 "unstorable_characters": ranges,
                 **({} if old_plugin else {"ticket_search": True}),
             },
+            "articles": self._article_count(),
             "warnings": warnings,
         }
+
+    def _article_count(self) -> dict[str, int]:
+        found = [article["visibility"] for article in self.desk.store.all("faq")]
+        return {kind: found.count(kind) for kind in ("public", "internal")}
 
     def _changes(self, call: Call) -> Answer:
         """One sweep: its end is fixed at the start, tickets by ascending id. The next sweep

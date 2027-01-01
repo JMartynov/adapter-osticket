@@ -380,7 +380,11 @@ def _knowledge(seen: Seen) -> None:
         text = {"question": f"{key}?", "answer": "<p>a &amp; b</p><ul><li>c</li></ul>"}
         return text | {"key": key, "visibility": visibility, "updated_at": ago(days=3)}
 
+    before = seen.bridge.get("/health").body["articles"]
     ids = seen.run.seed(knowledge=[article("open", "public"), article("inner", "internal")])
+    counted = seen.bridge.get("/health").body["articles"]
+    assert counted == {kind: count + 1 for kind, count in before.items()}
+    assert set(counted) == {"public", "internal"}
     after = _before(ids["faq:open"])
     page = seen.see("first", seen.bridge.get("/knowledge", limit=1, **after))
     assert (page["has_more"], page["items"][0]["visibility"]) == (True, "public")
