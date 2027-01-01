@@ -208,9 +208,6 @@ four versions, with everything on and everything off. The real plugin is checked
 
 On your computer: `SAF_CONFORMANCE_REPORT=report.json uv run pytest tests/emulator/test_conformance.py`.
 
-**State on 2026-12-30:** GitHub Actions is switched off for this repository. Until the owner switches it on, there is no
-report from CI, and only local runs count.
-
 ## Differences from the original plan
 
 The plan was written before osTicket was examined. Where they differ, this page and the bridge's contract count:
