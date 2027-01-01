@@ -247,6 +247,7 @@ class Setup:
                 "This setup does not use them. Switch them off in the settings of the plugin.",
             )
         )
+        findings += _articles(health.get("articles"))
         known = [name for name in health.get("warnings") or [] if name in WARNINGS]
         findings += [Finding("warning", name, *WARNINGS[name]) for name in known]
         return findings
@@ -423,6 +424,31 @@ def _answer_of(response: httpx.Response) -> _Answer:
 def _problem(code: str) -> Finding:
     text, advice, repairable = PROBLEMS[code]
     return Finding("problem", code, text, advice, repairable)
+
+
+def _articles(count: object) -> list[Finding]:
+    """Without articles everything works, but nobody would know why Claude finds none."""
+    found = count if isinstance(count, Mapping) else {}
+    public, internal = found.get("public"), found.get("internal")
+    if type(public) is not int or type(internal) is not int:
+        return []  # an older plugin does not count them
+    if public > 0:
+        return [Finding("ok", "articles", f"FAQ articles: {public} public, {internal} internal.")]
+    if internal > 0:
+        text = f"No FAQ article is public ({internal} internal)."
+        advice = (
+            "Claude finds them, but takes no text for customers from them. If customers may read\n"
+            "an article, make it and its category public in the Agent Panel > Knowledgebase."
+        )
+        return [Finding("warning", "articles_internal", text, advice)]
+    return [
+        Finding(
+            "warning",
+            "articles_none",
+            "The FAQ of osTicket is empty, so Claude finds no article.",
+            "Add articles in the Agent Panel > Knowledgebase > FAQs. Everything else works.",
+        )
+    ]
 
 
 def _fits(contract: str) -> bool:
