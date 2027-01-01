@@ -39,27 +39,7 @@ adapter:
 [`.mcp.json`](../examples/claude-mcp/.mcp.json), change the marked lines, and set the variable `OSTICKET_READING_KEY` in
 the window where you start Claude Code ([how](https://github.com/JMartynov/support-agent-core/blob/main/docs/question-to-reply.md#enter-the-keys)). The server then reads tickets and writes internal notes; it sends nothing to customers.
 
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `apply_fields` | empty | `status`, `priority`, `department`, `team`, `staff`. Changes that a person approved ([core: ticket changes](https://github.com/JMartynov/support-agent-core/blob/main/docs/ticket-changes.md)); each field also needs its box in the plugin. A real osTicket is changed only while it is in test mode, whatever the core's settings say |
-| `customer_replies` | absent = off | `test_recipients`: customer ids that replies may go to, and only while the helpdesk is in test mode. On a real osTicket nobody else gets a reply, whatever the core's settings say (core ADR-013) |
-| `installation_id` | – | Value from `/health`; another helpdesk at the same address is refused. Checked once per process, before the first read or write: a helpdesk exchanged later is noticed after a restart. Without this setting no request is added. Required with `customer_replies` or `apply_fields` |
-| `attachment_downloads_enabled` | `false` | Lets the core open attached files. Claude gets the tool only with `mcp.attachments.enabled: true`, with or without the support chat ([core documentation](https://github.com/JMartynov/support-agent-core/blob/main/docs/mcp-configs/README.md)). File contents go to Claude unmasked |
-| `changes_since` | all | Where the first poll starts |
-| `omitted_fields` | `person` | A ticket with filled form fields that the plugin does not send: `person` shows their number and gives the ticket to a person, `hint` only shows the number |
-| `max_messages` | 2000 | Newest messages of a ticket that the safety rules read, 200 to 2,000. A ticket with more goes to a person |
-| `department_scopes` | empty | Access scope for each department id. If filled, a missing department gets a scope nobody has |
-| `verify_tls`, `ca_file` | `true`, – | The check can be off only for an address on this computer |
-| `customer_fields` | empty | Form fields that customers fill in, with a label: see [Tickets that cannot be read completely](#tickets-that-cannot-be-read-completely) |
-| `internal_knowledge_scope` | `osticket-internal` | Access scope of articles that osTicket does not show to customers |
-| `get_max_attempts`, `max_retry_wait_sec` | 3, 10 | How often and after what longest wait a read is repeated. Writes are never repeated |
-| `reconcile_window_sec` | 180 | How long the core looks for a note whose outcome is unknown |
-| `emulator` | – | Settings of the [emulator](emulator.md) |
-| `rate_limit` | 20 in 10 s, 3 at once | The connector limits itself; osTicket has no limit for plugins |
-| `timeout_sec` | 20 | Longest wait, in seconds, for a connection and for each part of an answer. A whole request may take 40 seconds more [proposed], enough for the longest answer at 100 KB a second. After that it counts as a lost answer: reading is tried again, a write is an unknown outcome and is never repeated. Attachment downloads have the core's time limit instead |
-
-The names are final: they are those of the code (`config.py`), and an unknown name is refused. Values marked [proposed]
-work, but the owner has not confirmed them.
+Every setting with its default is in [configuration.md](configuration.md). The names are final; an unknown name is refused.
 
 ## Which osTicket field fills which field of the interface
 
@@ -167,7 +147,7 @@ The reply is prepared in the MCP server's process, which must not hold the key t
 
 | What | Where |
 | --- | --- |
-| CONF-01 to CONF-28, four versions, everything off and everything on | `tests/emulator/test_conformance.py` |
+| CONF-01 to CONF-31, four versions, everything off and everything on | `tests/emulator/test_conformance.py` |
 | Requests and answers against the bridge's OpenAPI documents, keys per endpoint | `tests/emulator/test_emulator_contract.py` |
 | Reading, notes, attachments, ticket number | `tests/emulator/test_adapter.py` |
 | Ticket search, lists and numbers | `tests/emulator/test_ticket_search.py` |
@@ -193,7 +173,7 @@ With it, missing documents fail the job.
 
 ## Conformance Suite in CI
 
-The checks CONF-01 to CONF-28 come from the core (`saf_adapter_sdk.conformance`); what each one proves is in
+The checks CONF-01 to CONF-31 come from the core (`saf_adapter_sdk.conformance`); what each one proves is in
 [adapter-plugins.md](https://github.com/JMartynov/support-agent-core/blob/main/docs/adapter-plugins.md).
 
 1. The workflow `.github/workflows/ci.yml`, job `python`, runs on every pull request, on `main` and every night. It checks
@@ -302,16 +282,18 @@ there is one. A reply or note may repeat what stands in a named field.
 
 The [guided demo](live-demo.md) with real Claude and the real plugin passed on 2026-12-25 on an unmodified osTicket in Docker:
 all 12 scenes on 1.18.5, and the scenes `find`, `solve`, `twice`, `triage` and `outdated` on 1.16.6, 1.17.9 and 1.18.1.
-Not tested, as of 2026-12-30:
+Not tested, as of 2027-01-01:
 
 | What | Who | By when |
 | --- | --- | --- |
+| The guided demo of today, which has 13 scenes, with real Claude | Maintainer | Before the first release |
 | A production installation | Administrator, with the maintainer | Before the first real customer |
 | A customer's osTicket with other plugins, languages, PHP modules or a MySQL database. The stands are new installations with MariaDB | Administrator, on a copy of the helpdesk | Before the first real customer |
 | A broken network: lost answers are produced in the connector's own HTTP client | Maintainer | Before the first real customer |
 | Real mail delivery: the stands catch every mail. osTicket does not report it, so `delivery` is `unknown` | Administrator | Before replies to real customers |
 | Limits and speed on a customer's server. `rate_limit` and `reconcile_window_sec` (180) are assumptions | Administrator | Before the first real customer |
-| The automatic checks on GitHub, with the weekly comparison with a real osTicket: none has run there yet ([core #5](https://github.com/JMartynov/support-agent-core/issues/5)) | Maintainer | When GitHub Actions is switched on |
+| The weekly comparison with a real osTicket on GitHub ([`real-osticket.yml`](../.github/workflows/real-osticket.yml)): it has not run there yet. The normal checks passed on 2027-01-01, with a real osTicket 1.18.5 and Linux with Python 3.11 | Maintainer | Before the first release |
+| Windows with Python 3.11 and Linux with Python 3.15: the checks are prepared, but have not run for this repository yet. macOS: nobody has tried it | Maintainer | Before the first release |
 
 **Maintainer** is the owner of this repository, **administrator** the person who runs an installation. No calendar dates are
 set.

@@ -9,14 +9,10 @@ errors, the version token, the context token and how each osTicket version store
 
 ## Settings (`emulator:`)
 
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `osticket_version` | `1.18.5` | or `1.17.9`, `1.18.1`, `1.16.6` |
-| `data_file`, `knowledge_file` | – | Kept in memory, lost at the end. JSONL in the format of `generic_suite_v1.jsonl` and `generic_knowledge_v1.jsonl` |
-| `data_db` | – | Instead of `data_file`, never both: SQLite file that keeps the state between runs. Several processes may use it at once: each request is one transaction, and a file that stays locked for 5 seconds is answered with `503 BUSY`. Only the start is different: if the file is locked then, the emulator ends with an error, not with 503 |
-| `apply_fields`, `customer_replies`, `hold_field` | off | The bridge's own switches, as after its installation |
-| `test_mode` | `true` | Test endpoints, as on a stand |
-| `faults` | none | See below |
+Every setting is in [configuration.md](configuration.md#emulator). With `data_db` several processes may use the file at once: each request is
+one transaction, and a file that stays locked for 5 seconds is answered with `503 BUSY`. Only the start is different: if the file is locked
+then, the emulator ends with an error. The switches `apply_fields`, `customer_replies` and `hold_field` are off, as after the installation of
+the plugin.
 
 Its keys are new for every emulator and never written anywhere. A test can add a successor (`emulator.keys["reading_next"]`), as on the
 bridge's settings page; the bridge's refusal of equal keys is not imitated.

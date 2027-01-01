@@ -44,7 +44,7 @@ stand: they need `OSTICKET_TEST_MODE=1` and a key that is generated for each sta
 **Once a week:** `docker/stand.py weekly` compares the emulator with a real osTicket and the real plugin, and removes what
 it started. It needs `osticket-ai-bridge` and `support-agent-core` next to this repository. A difference, a missing
 repository or a stopped run ends with an exit code that is not 0. It took 21 minutes with `--tmpfs` on 2026-12-30.
-The workflow `real-osticket` starts it every Monday; for that, GitHub Actions must be switched on. **Before a release:**
+The workflow `real-osticket` starts it every Monday; it has not run on GitHub yet (1 January 2027). **Before a release:**
 `endpoints all` and `bridge all`. The versions are fixed in `versions.toml`; look for new ones of osTicket before each release.
 
 ## What keeps it safe
