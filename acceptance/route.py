@@ -47,6 +47,8 @@ class Prepared:
     review: str = ""
     #: Accepted, but the core asks the approver to look at this wording.
     marks: str = ""
+    #: Notes about earlier messages of the customer. A new message gets a note of its own.
+    earlier_notes: int = 0
     #: What the route needs to approve exactly this draft.
     ticket: Any = None
 

@@ -218,6 +218,7 @@ class _Run:
     async def _write_notes(self, outcome: Outcome) -> None:
         if outcome.notes:
             step = await self.route.finish(outcome)
+            self.talks[outcome.ticket].notes = len(outcome.notes) + step.earlier_notes
             self._done(outcome.ticket, "notes are written", step)
         if self.judge:
             await self._judged(outcome, self.judge)

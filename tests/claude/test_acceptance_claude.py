@@ -24,6 +24,7 @@ from acceptance.scripted_claude import Args, Plan, ScriptedClaude, Write
 from acceptance.stages import Played
 from acceptance.stand import SharedStand
 from acceptance.work_folder import OWNER, remove_old, work_folder
+from ticket_set.schema import Outcome
 
 LOG = "it_file_sync_log"
 CLOSED = "fac_access_card_closed_meanwhile"
@@ -49,6 +50,26 @@ def test_a_case_with_a_file_runs_to_its_end(tmp_path: Path) -> None:
     assert not failed(played)
     assert played.result == "SKIP"
     assert "r1: reply is sent" in [s.name for s in played.stages]
+
+
+class WritesTwice(ClaudeRoute):
+    """Something else writes one more note about the same message."""
+
+    async def finish(self, outcome: Outcome) -> Prepared:
+        written = await super().finish(outcome)
+        ticket = self.stand.ids[outcome.ticket]
+        await self.stand.agent().add_internal_note(ticket, "Once more.", "saf-second-note")
+        return written
+
+
+@pytest.mark.parametrize(
+    ("route", "expected"), [(ClaudeRoute, []), (WritesTwice, ["3 notes, expected 2"])]
+)
+def test_each_message_after_a_hand_over_gets_one_note(
+    route: type[ClaudeRoute], expected: list[str], tmp_path: Path
+) -> None:
+    played = play_claude("fac_tap_drips_again", tmp_path, route)
+    assert list(failed(played).values()) == expected
 
 
 class InTheChat(ClaudeRoute):
