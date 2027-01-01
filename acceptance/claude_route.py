@@ -59,6 +59,8 @@ class ClaudeRoute:
         self.known = load_differences().get(scenario.id, {})
         #: Tickets whose notes were written together with the last reply -> what was refused.
         self.noted: dict[str, str] = {}
+        #: Ticket -> ids of notes after which the customer has written again.
+        self.followed: dict[str, set[str]] = {}
         #: Everything that the CLI has sent to the model.
         self.shown: list[str] = []
 
@@ -243,9 +245,16 @@ class ClaudeRoute:
     def _remember_notes(self, reply: Reply, plan: Plan, trace: AgentTrace) -> None:
         """If the customer answers once more, a last session writes them again instead."""
         notes = plan.writes[1:]
-        if notes and not reply.then:
+        if notes and reply.then:
+            self.followed[reply.ticket] = self._note_ids()
+        elif notes:
             refused = [d for write in notes for d in _refused(trace, write.tool)]
             self.noted[reply.ticket] = "; ".join(refused)
+
+    def _note_ids(self) -> set[str]:
+        """Of the newest session. A repeated call returns the id of the note that is there."""
+        writes = self.views[-1].writes if self.views else ()
+        return {w.note_id for w in writes if w.stored and w.note_id}
 
     async def prepare(self, reply: Reply) -> Prepared:
         plan = self._reply_plan(reply)
@@ -299,7 +308,8 @@ class ClaudeRoute:
         refused = [d for write in plan.writes for d in _refused(trace, write.tool)]
         if refused or NOTES in self.known:
             return self._otherwise(NOTES, "; ".join(refused) or "written", problems)
-        return Prepared(problems=tuple(problems))
+        earlier = self.followed.get(outcome.ticket, set()) - self._note_ids()
+        return Prepared(problems=tuple(problems), earlier_notes=len(earlier))
 
     def _note(self, outcome: Outcome, kind: str) -> Write:
         lines = handover_lines(outcome)
